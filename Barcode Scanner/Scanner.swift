@@ -5,12 +5,16 @@
 //  Created by Georg Meißner on 07.11.25.
 //
 
+import AVFoundation
 import SwiftUI
+import Vision
 import VisionKit
 
 @MainActor
-struct QrScannerView: UIViewControllerRepresentable {
-    @Binding var qr: String
+struct CodeScannerView: UIViewControllerRepresentable {
+    @Binding var code: String
+    @Binding var codeType: VNBarcodeSymbology?
+    @Binding var isTorchOn: Bool
 
     func makeUIViewController(context: Context) -> DataScannerViewController {
         let scannerViewController = DataScannerViewController(
@@ -43,9 +47,9 @@ struct QrScannerView: UIViewControllerRepresentable {
     }
 
     class Coordinator: NSObject, DataScannerViewControllerDelegate {
-        var parent: QrScannerView
+        var parent: CodeScannerView
 
-        init(_ parent: QrScannerView) {
+        init(_ parent: CodeScannerView) {
             self.parent = parent
         }
 
@@ -56,7 +60,8 @@ struct QrScannerView: UIViewControllerRepresentable {
         ) {
             for item in addedItems {
                 if case .barcode(let code) = item {
-                    parent.qr = code.payloadStringValue ?? ""
+                    parent.code = code.payloadStringValue ?? ""
+                    parent.codeType = code.observation.symbology
                 }
             }
         }
