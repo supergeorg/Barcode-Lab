@@ -8,14 +8,34 @@
 import SwiftUI
 
 struct ContentView: View {
+    @State private var barcode: String = ""
+    @State private var showSettings: Bool = false
+
     var body: some View {
         VStack {
-            Image(systemName: "globe")
-                .imageScale(.large)
-                .foregroundStyle(.tint)
-            Text("Hello, world!")
+            QrScannerView(qr: $barcode)
+            Text(barcode)
         }
-        .padding()
+        .ignoresSafeArea()
+        .toolbar {
+            ToolbarItem(
+                placement: .automatic,
+                content: {
+                    Button(
+                        action: { showSettings.toggle() },
+                        label: { Image(systemName: "gear") }
+                    )
+                }
+            )
+        }
+        .sheet(
+            isPresented: $showSettings,
+            content: {
+                NavigationStack {
+                    CodeTypeSelectionView()
+                }
+            }
+        )
     }
 }
 

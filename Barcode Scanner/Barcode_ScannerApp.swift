@@ -11,7 +11,9 @@ import SwiftUI
 struct Barcode_ScannerApp: App {
     var body: some Scene {
         WindowGroup {
-            ContentView()
+            NavigationStack {
+                ContentView()
+            }
         }
     }
 }
