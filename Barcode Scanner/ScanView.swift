@@ -30,9 +30,9 @@ struct ScanView: View {
 
     var body: some View {
         NavigationStack {
+            // No title: it sits on top of the camera feed, where it's hard to read,
+            // and the selected tab already says where you are.
             content
-                .navigationTitle("Scan")
-                .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
                     ToolbarItem(placement: .topBarLeading) {
                         Button("Barcode types", systemImage: "slider.horizontal.3") { showSettings = true }
