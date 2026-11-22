@@ -14,7 +14,9 @@ struct ScanView: View {
     @AppStorage(ScannerSettings.disabledCodeTypesKey) private var disabledStorage: String = ""
     @State private var result: ScanResult?
     @State private var showSettings = false
+    /// Mirrors the hardware: only set from what `Torch.set` reports back.
     @State private var isTorchOn = false
+    @State private var isSwitchingTorch = false
     /// False while another tab is showing, so the camera isn't left running off-screen.
     @State private var isVisible = false
     @State private var cameraAccess = AVCaptureDevice.authorizationStatus(for: .video)
@@ -39,9 +41,7 @@ struct ScanView: View {
                     }
                     if canUseTorch {
                         ToolbarItem(placement: .topBarTrailing) {
-                            Button(isTorchOn ? "Turn torch off" : "Turn torch on", systemImage: isTorchOn ? "flashlight.on.fill" : "flashlight.off.fill") {
-                                isTorchOn.toggle()
-                            }
+                            torchButton
                         }
                     }
                 }
@@ -54,7 +54,11 @@ struct ScanView: View {
                         .presentationDragIndicator(.visible)
                 }
                 .sensoryFeedback(.success, trigger: result?.id) { _, new in new != nil }
-                .onChange(of: isTorchOn) { _, on in Torch.set(on: on) }
+                .sensoryFeedback(.selection, trigger: isTorchOn)
+                // Pausing the scanner for a result can switch the torch off; restore it on resume.
+                .onChange(of: result == nil) { _, resumed in
+                    if resumed, isTorchOn { Task { await setTorch(on: true) } }
+                }
                 .task {
                     // Don't ask for the camera on devices that can't scan anyway.
                     if DataScannerViewController.isSupported, cameraAccess == .notDetermined {
@@ -65,10 +69,38 @@ struct ScanView: View {
                 .onAppear { isVisible = true }
                 .onDisappear {
                     isVisible = false
-                    isTorchOn = false
-                    Torch.set(on: false)
+                    if isTorchOn { Task { await setTorch(on: false) } }
                 }
         }
+    }
+
+    /// Clearly shows the torch state: a filled yellow button while it's on.
+    @ViewBuilder
+    private var torchButton: some View {
+        let button = Button {
+            Task { await setTorch(on: !isTorchOn) }
+        } label: {
+            Label("Torch", systemImage: isTorchOn ? "flashlight.on.fill" : "flashlight.off.fill")
+        }
+        .disabled(isSwitchingTorch)
+        .accessibilityValue(isTorchOn ? "On" : "Off")
+        .accessibilityHint(isTorchOn ? "Turns the torch off" : "Turns the torch on")
+
+        if isTorchOn {
+            button
+                .buttonStyle(.glassProminent)
+                .tint(.yellow)
+                .foregroundStyle(.black)
+        } else {
+            button
+        }
+    }
+
+    private func setTorch(on: Bool) async {
+        guard !isSwitchingTorch else { return }
+        isSwitchingTorch = true
+        isTorchOn = await Torch.set(on: on)
+        isSwitchingTorch = false
     }
 
     @ViewBuilder
