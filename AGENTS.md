@@ -41,6 +41,7 @@ These are product decisions by the owner. Don't break them, and don't propose ch
   - Add each new string to `Barcode Scanner/Localizable.xcstrings` (permission prompts go in `InfoPlist.xcstrings`) with a translation for every language listed in `knownRegions`. Russian is deliberately not supported; don't add it.
   - Keep numbers out of keys: interpolate `percentText` / `byteCountText` from `Formatting.swift` (or another `FormatStyle`) so each locale formats them, and use positional specifiers (`%1$@`, `%2$@`) in translations that reorder arguments.
   - Symbology names (QR, EAN-13, Code 128, …) stay untranslated.
+  - The catalog generates Swift symbols (`STRING_CATALOG_GENERATE_SYMBOLS`), so a key must not be a Swift keyword such as `Type`, `Default` or `Self`. Use a descriptive key with `String(localized: "…", defaultValue: "…")` instead.
 - Accessibility: every image and icon-only button needs a label; support Dynamic Type and dark mode; keep controls readable over the live camera.
 
 ## Design

@@ -43,7 +43,7 @@ struct ScanDetailView: View {
             }
 
             Section("Code") {
-                LabeledContent("Type", value: result.typeName)
+                LabeledContent(String(localized: "Symbology type", defaultValue: "Type"), value: result.typeName)
                 if let category = result.codeType?.category {
                     LabeledContent("Family", value: category.title)
                 }
