@@ -19,6 +19,7 @@ struct CreateView: View {
     @State private var png: Data?
     @State private var error: BarcodeGenerationError?
     @State private var status: Status?
+    @State private var isRendering = false
     @FocusState private var isEditing: Bool
 
     var body: some View {
@@ -56,7 +57,7 @@ struct CreateView: View {
                 Section("Preview") {
                     preview
                     if let image, let png {
-                        actions(for: image, png: png)
+                        actionRows(for: image, png: png)
                     }
                     if let status {
                         Text(status.message)
@@ -76,7 +77,14 @@ struct CreateView: View {
                     Button("Done") { isEditing = false }
                 }
             }
-            .task(id: request) { render() }
+            .task(id: request) {
+                // Coalesce fast typing: only render once input pauses briefly.
+                if image != nil, !request.text.isEmpty {
+                    try? await Task.sleep(for: .milliseconds(150))
+                }
+                guard !Task.isCancelled else { return }
+                await render()
+            }
         }
     }
 
@@ -91,7 +99,15 @@ struct CreateView: View {
                 .scaledToFit()
                 .frame(maxWidth: .infinity, maxHeight: 320)
                 .padding(.vertical, 8)
+                .opacity(isRendering ? 0.4 : 1)
+                .overlay {
+                    if isRendering { ProgressView() }
+                }
+                .animation(.default, value: isRendering)
                 .accessibilityLabel("\(request.type.name) code for \(request.text)")
+        } else if isRendering {
+            ProgressView("Creating code…")
+                .frame(maxWidth: .infinity, minHeight: 200)
         } else {
             ContentUnavailableView {
                 Label(error == .empty ? "Nothing to show yet" : "Can't create this code", systemImage: error == .empty ? "qrcode" : "exclamationmark.triangle")
@@ -101,27 +117,23 @@ struct CreateView: View {
         }
     }
 
-    private func actions(for image: UIImage, png: Data) -> some View {
-        HStack {
-            ShareLink(
-                item: BarcodeImageFile(png: png),
-                preview: SharePreview("\(request.type.name) code", image: Image(uiImage: image))
-            )
-            Spacer()
-            Button("Copy", systemImage: "doc.on.doc") {
-                UIPasteboard.general.image = image
-                status = Status("Copied")
-            }
-            Spacer()
-            Button("Save", systemImage: "square.and.arrow.down") {
-                Task { await save(png) }
-            }
+    /// One action per row, the standard form layout for actions on the item above.
+    @ViewBuilder
+    private func actionRows(for image: UIImage, png: Data) -> some View {
+        Button("Copy Image", systemImage: "doc.on.doc") {
+            UIPasteboard.general.image = image
+            status = Status("Copied")
         }
-        .buttonStyle(.borderless)
-        .labelStyle(.titleAndIcon)
         .sensoryFeedback(trigger: status) { _, new in
             guard let new else { return nil }
             return new.isError ? .error : .success
+        }
+        ShareLink(
+            item: BarcodeImageFile(png: png),
+            preview: SharePreview("\(request.type.name) code", image: Image(uiImage: image))
+        )
+        Button("Save to Photos", systemImage: "square.and.arrow.down") {
+            Task { await save(png) }
         }
     }
 
@@ -169,18 +181,29 @@ struct CreateView: View {
 
     // MARK: - Actions
 
-    private func render() {
+    /// Renders off the main actor; results from a superseded request are dropped.
+    private func render() async {
         status = nil
+        guard !request.text.isEmpty else {
+            image = nil
+            png = nil
+            error = .empty
+            return
+        }
+        isRendering = true
         do {
-            let rendered = try BarcodeGenerator.image(for: request)
-            image = rendered
-            png = rendered.pngData()
-            error = png == nil ? .renderFailed : nil
+            let rendered = try await BarcodeGenerator.render(request)
+            guard !Task.isCancelled else { return }
+            image = rendered.image
+            png = rendered.png
+            error = nil
         } catch {
+            guard !Task.isCancelled else { return }
             image = nil
             png = nil
             self.error = error
         }
+        isRendering = false
     }
 
     private func save(_ png: Data) async {

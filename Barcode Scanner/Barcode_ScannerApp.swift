@@ -29,6 +29,8 @@ struct RootView: View {
                 CreateView()
             }
         }
+        // Prepare Core Image in the background so the Create tab never stalls on first use.
+        .task { await BarcodeGenerator.warmUp() }
     }
 }
 

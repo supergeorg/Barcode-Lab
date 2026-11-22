@@ -35,7 +35,8 @@ struct SettingsView: View {
         .navigationTitle("Barcode types")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            ToolbarItem(placement: .confirmationAction) {
+            // Toggles apply immediately, so there's nothing to confirm: just close.
+            ToolbarItem(placement: .cancellationAction) {
                 Button(role: .close) { dismiss() }
             }
         }

@@ -12,7 +12,7 @@ import Foundation
 import UIKit
 
 /// The code types Core Image can generate natively.
-enum GeneratorType: String, CaseIterable, Identifiable, Hashable, Sendable {
+nonisolated enum GeneratorType: String, CaseIterable, Identifiable, Hashable, Sendable {
     case qr
     case aztec
     case pdf417
@@ -50,7 +50,7 @@ enum GeneratorType: String, CaseIterable, Identifiable, Hashable, Sendable {
 }
 
 /// QR error correction levels, as Core Image names them.
-enum QRCorrectionLevel: String, CaseIterable, Identifiable, Sendable {
+nonisolated enum QRCorrectionLevel: String, CaseIterable, Identifiable, Sendable {
     case low = "L"
     case medium = "M"
     case quartile = "Q"
@@ -69,7 +69,7 @@ enum QRCorrectionLevel: String, CaseIterable, Identifiable, Sendable {
 }
 
 /// Everything needed to render one code. Equatable so the UI can re-render only on change.
-struct BarcodeRequest: Hashable, Sendable {
+nonisolated struct BarcodeRequest: Hashable, Sendable {
     var type: GeneratorType = .qr
     var text: String = ""
     var qrCorrection: QRCorrectionLevel = .medium
@@ -84,7 +84,7 @@ struct BarcodeRequest: Hashable, Sendable {
     var code128Height: Double = 40
 }
 
-enum BarcodeGenerationError: LocalizedError, Equatable {
+nonisolated enum BarcodeGenerationError: LocalizedError, Equatable {
     case empty
     case unsupportedCharacters
     case tooLong
@@ -100,7 +100,31 @@ enum BarcodeGenerationError: LocalizedError, Equatable {
     }
 }
 
-enum BarcodeGenerator {
+/// A rendered code together with its PNG encoding, ready to show, share or save.
+nonisolated struct RenderedBarcode: Sendable {
+    let image: UIImage
+    let png: Data
+}
+
+/// Rendering is nonisolated so it can run off the main actor: Core Image and
+/// `UIGraphicsImageRenderer` are thread-safe, and the first render also has to
+/// set up the Metal-backed `CIContext`, which can take a noticeable moment.
+nonisolated enum BarcodeGenerator {
+    /// Renders and PNG-encodes the code on a background thread.
+    @concurrent
+    static func render(_ request: BarcodeRequest, targetWidth: CGFloat = 1024) async throws(BarcodeGenerationError) -> RenderedBarcode {
+        let image = try image(for: request, targetWidth: targetWidth)
+        guard let png = image.pngData() else { throw .renderFailed }
+        return RenderedBarcode(image: image, png: png)
+    }
+
+    /// Creates the Core Image context and loads the generator filters ahead of time,
+    /// so the first code the user asks for appears without a pause.
+    @concurrent
+    static func warmUp() async {
+        _ = try? image(for: BarcodeRequest(type: .qr, text: "warm-up"), targetWidth: 64)
+    }
+
     /// Creates the code as a crisp image with a white quiet zone, at roughly `targetWidth` pixels wide.
     static func image(for request: BarcodeRequest, targetWidth: CGFloat = 1024) throws(BarcodeGenerationError) -> UIImage {
         let symbol = try ciImage(for: request)

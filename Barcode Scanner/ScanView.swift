@@ -56,7 +56,8 @@ struct ScanView: View {
                 .sensoryFeedback(.success, trigger: result?.id) { _, new in new != nil }
                 .onChange(of: isTorchOn) { _, on in Torch.set(on: on) }
                 .task {
-                    if cameraAccess == .notDetermined {
+                    // Don't ask for the camera on devices that can't scan anyway.
+                    if DataScannerViewController.isSupported, cameraAccess == .notDetermined {
                         _ = await AVCaptureDevice.requestAccess(for: .video)
                         cameraAccess = AVCaptureDevice.authorizationStatus(for: .video)
                     }

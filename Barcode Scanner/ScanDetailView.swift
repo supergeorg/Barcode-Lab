@@ -23,20 +23,22 @@ struct ScanDetailView: View {
                         .font(.body.monospaced())
                         .textSelection(.enabled)
                         .frame(maxWidth: .infinity, alignment: .leading)
-                    HStack {
-                        Button(didCopy ? "Copied" : "Copy", systemImage: didCopy ? "checkmark" : "doc.on.doc") {
-                            UIPasteboard.general.string = payload
-                            didCopy = true
-                        }
-                        .sensoryFeedback(.success, trigger: didCopy) { _, new in new }
-                        Spacer()
-                        ShareLink(item: payload)
-                    }
-                    .buttonStyle(.borderless)
                     LabeledContent("Characters", value: "\(payload.count)")
                 } else {
                     Text("The code has no text content. Its raw bytes are shown below.")
                         .foregroundStyle(.secondary)
+                }
+            }
+
+            if let payload = result.payload, !payload.isEmpty {
+                // One action per row, the standard form layout for actions on the content above.
+                Section {
+                    Button(didCopy ? "Copied" : "Copy Text", systemImage: didCopy ? "checkmark" : "doc.on.doc") {
+                        UIPasteboard.general.string = payload
+                        didCopy = true
+                    }
+                    .sensoryFeedback(.success, trigger: didCopy) { _, new in new }
+                    ShareLink(item: payload)
                 }
             }
 
@@ -85,8 +87,9 @@ struct ScanDetailView: View {
         .navigationTitle(result.typeName)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            ToolbarItem(placement: .confirmationAction) {
-                Button("Scan again", systemImage: "barcode.viewfinder") { dismiss() }
+            // A view-only sheet has nothing to confirm, so it gets the system close button.
+            ToolbarItem(placement: .cancellationAction) {
+                Button(role: .close) { dismiss() }
             }
         }
     }
