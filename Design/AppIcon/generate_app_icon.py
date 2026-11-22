@@ -27,22 +27,20 @@ CANVAS = 1024
 
 # --- Geometry (in 1024 pt canvas coordinates) -------------------------------
 
-# Barcode bars: (x, width). Tops/bottoms rounded.
-BAR_TOP, BAR_BOTTOM = 214, 700
-BARS = [
-    (170, 34), (226, 16), (264, 50), (336, 16), (374, 34),
-    (430, 16), (468, 50), (540, 34), (596, 16), (634, 50),
-    (706, 16),
-]
+# Barcode bars, mirror-symmetric around the vertical centre line. Widths are
+# listed from the centre bar outwards; every gap is BAR_GAP.
+BAR_TOP, BAR_BOTTOM = 236, 788
+BAR_WIDTHS_FROM_CENTRE = [44, 16, 34, 16, 44, 16, 30]
+BAR_GAP = 20
 BAR_RADIUS = 8
 
-# QR finder eye ("lens"): outer ring + inner dot, centred right of middle.
-EYE_CX, EYE_CY = 652, 636
-EYE_OUTER = 372        # side length of outer square
-EYE_RING = 60          # ring thickness
-EYE_OUTER_R = 104      # outer corner radius
-EYE_DOT = 136          # inner dot side length
-EYE_DOT_R = 40
+# QR finder eye ("lens"): outer ring + inner dot, centred on the canvas.
+EYE_CX, EYE_CY = 512, 512
+EYE_OUTER = 404        # side length of outer square
+EYE_RING = 68          # ring thickness
+EYE_OUTER_R = 116      # outer corner radius
+EYE_DOT = 148          # inner dot side length
+EYE_DOT_R = 44
 
 
 def eye_rects():
@@ -56,7 +54,17 @@ def eye_rects():
 
 
 def bar_rects():
-    return [(x, BAR_TOP, x + w, BAR_BOTTOM, min(BAR_RADIUS, w / 2)) for x, w in BARS]
+    centre = CANVAS / 2
+    w0 = BAR_WIDTHS_FROM_CENTRE[0]
+    spans = [(centre - w0 / 2, centre + w0 / 2)]
+    right = centre + w0 / 2
+    for w in BAR_WIDTHS_FROM_CENTRE[1:]:
+        x0 = right + BAR_GAP
+        spans.append((x0, x0 + w))
+        spans.append((2 * centre - x0 - w, 2 * centre - x0))
+        right = x0 + w
+    return [(x0, BAR_TOP, x1, BAR_BOTTOM, min(BAR_RADIUS, (x1 - x0) / 2))
+            for x0, x1 in sorted(spans)]
 
 
 # --- SVG layers --------------------------------------------------------------
@@ -126,6 +134,7 @@ def icon_json():
         return specs
 
     return {
+        "features": ["refractivity"],
         "fill-specializations": [
             {"value": {"linear-gradient": [srgb(ORANGE_TOP), srgb(ORANGE_BOTTOM)],
                        "orientation": {"start": {"x": 0.5, "y": 0.0}, "stop": {"x": 0.5, "y": 1.0}}}},
@@ -145,19 +154,21 @@ def icon_json():
                 ],
                 "lighting": "combined",
                 "specular": True,
-                "translucency": {"enabled": True, "value": 0.35},
+                "blur-material": 0.6,
+                "refractivity": {"enabled": True, "strength": 0.7, "depth": 0.6},
+                "translucency": {"enabled": True, "value": 0.3},
                 "shadow": {"kind": "neutral", "opacity": 0.5},
             },
             {
                 "name": "Barcode",
                 "layers": [
                     {"name": "Bars", "image-name": "Bars.svg", "glass": True,
-                     "opacity": 0.9,
-                     "fill-specializations": solid(srgb("#FFFFFF", 0.78), srgb("#F2E6DC", 0.85))},
+                                          "fill-specializations": solid(srgb("#FFFFFF", 0.78), srgb("#F2E6DC", 0.85))},
                 ],
                 "lighting": "individual",
                 "specular": True,
-                "translucency": {"enabled": True, "value": 0.5},
+                "blur-material": 0.4,
+                "translucency": {"enabled": True, "value": 0.45},
                 "shadow": {"kind": "layer-color", "opacity": 0.35},
             },
         ],
@@ -224,26 +235,46 @@ def drop_shadow(img, mask, opacity, radius, dy, color=(0, 0, 0)):
     return img * (1 - sh) + np.array(color, dtype=np.float32) * sh
 
 
-def glass(img, mask, tint, tint_alpha, rim=0.9, refract=None):
-    """Composites a glass shape: tinted body, rim light on the upper edge,
-    soft inner shade on the lower edge."""
+def erode(mask, r):
+    # Blur-and-threshold is a fast approximation of a morphological erosion.
+    return mask.filter(ImageFilter.BoxBlur(px(r))).point(lambda v: 255 if v >= 254 else 0)
+
+
+def glass(img, mask, tint, tint_alpha, frost=6.0, refract_scale=1.0, centre=(512, 512)):
+    """Composites a Liquid Glass shape over ``img``.
+
+    The body shows the (optionally magnified) background through a frosted,
+    tinted pane. Light comes from the top: the top-left rim gets a bright
+    specular edge, the bottom-right rim a softer one (light passing through
+    the glass), and the body has a soft vertical sheen.
+    """
     m = f(mask)
-    body = img
-    if refract is not None:
-        body = refract
-    body = body * (1 - tint_alpha) + hex_rgb(tint) * tint_alpha
-    # Rim light: mask minus itself shifted down-right, blurred slightly.
-    edge_hi = ImageChops.subtract(mask, shifted(mask, 3, 5))
-    edge_hi = f(blur(edge_hi, 1.6)) * rim
-    edge_lo = ImageChops.subtract(mask, shifted(mask, -2, -4))
-    edge_lo = f(blur(edge_lo, 3)) * 0.18
-    body = body * (1 - edge_hi) + 255 * edge_hi
-    body = body * (1 - edge_lo)
+    back = img if refract_scale == 1.0 else magnify(img, centre[0], centre[1], refract_scale)
+    back_im = Image.fromarray(np.clip(back, 0, 255).astype(np.uint8))
+    back = np.asarray(back_im.filter(ImageFilter.GaussianBlur(px(frost))), dtype=np.float32)
+    body = back * (1 - tint_alpha) + hex_rgb(tint) * tint_alpha
+
+    # Vertical sheen: lighter towards the top of the canvas.
+    t = np.linspace(1, 0, N, dtype=np.float32)[:, None, None]
+    sheen = 0.16 * t
+    body = body * (1 - sheen) + 255 * sheen
+
+    # Directional rims from the band between the mask and its erosion.
+    band = ImageChops.subtract(mask, erode(mask, 5))
+    tl = ImageChops.multiply(band, ImageChops.subtract(mask, shifted(mask, 4, 6)))
+    br = ImageChops.multiply(band, ImageChops.subtract(mask, shifted(mask, -4, -6)))
+    tl = f(blur(tl, 1.2)) * 0.95
+    br = f(blur(br, 1.6)) * 0.55
+    # Thin inner darkening just inside the rim gives the pane thickness.
+    inner = f(blur(ImageChops.subtract(erode(mask, 4), erode(mask, 12)), 4)) * 0.10
+    body = body * (1 - inner)
+    body = body * (1 - tl) + 255 * tl
+    body = body * (1 - br) + 255 * br
     return img * (1 - m) + body * m
 
 
 def magnify(img, cx, cy, scale):
-    """Scales the image about (cx, cy) — used for the lens refraction."""
+    """Scales the image about (cx, cy), used for lens refraction."""
     im = Image.fromarray(np.clip(img, 0, 255).astype(np.uint8))
     w = N / scale
     x0 = px(cx) - px(cx) / scale
@@ -252,54 +283,39 @@ def magnify(img, cx, cy, scale):
     return np.asarray(crop, dtype=np.float32)
 
 
+APPEARANCES = {
+    # background top/bottom, bar tint + alpha, lens tint + alpha, shadow colour
+    "light": (ORANGE_TOP, ORANGE_BOTTOM, "#FFFFFF", 0.55, "#FFFFFF", 0.78, (140, 40, 0)),
+    "dark": (DARK_TOP, DARK_BOTTOM, "#F2E6DC", 0.55, ACCENT_DARK, 0.72, (0, 0, 0)),
+    # Tinted (mono): grey on black; the system applies the user's tint.
+    "tinted": ("#1C1C1E", "#000000", "#8E8E93", 0.75, "#F2F2F7", 0.72, (0, 0, 0)),
+}
+
+
 def render(appearance):
+    top, bottom, bar_tint, bar_a, lens_tint, lens_a, shadow_col = APPEARANCES[appearance]
     outer, inner, dot = eye_rects()
     bars = mask_from(bar_rects())
     ring = mask_from([outer], [inner])
     dotm = mask_from([dot])
     lens_area = mask_from([outer])
+    window = mask_from([inner])
 
-    if appearance == "light":
-        img = gradient(ORANGE_TOP, ORANGE_BOTTOM)
-        bar_tint, bar_a = "#FFFFFF", 0.78
-        ring_tint, ring_a = "#FFFFFF", 0.9
-        lens_fill_a = 0.10
-        shadow_col = (150, 40, 0)
-    elif appearance == "dark":
-        img = gradient(DARK_TOP, DARK_BOTTOM)
-        bar_tint, bar_a = "#F2E6DC", 0.82
-        ring_tint, ring_a = ACCENT_DARK, 0.95
-        lens_fill_a = 0.06
-        shadow_col = (0, 0, 0)
-    else:  # tinted / mono: rendered grey on black, the system applies the tint
-        img = gradient("#1C1C1E", "#000000")
-        bar_tint, bar_a = "#8E8E93", 0.9
-        ring_tint, ring_a = "#F2F2F7", 0.95
-        lens_fill_a = 0.06
-        shadow_col = (0, 0, 0)
+    img = gradient(top, bottom)
 
-    # Barcode layer.
-    img = drop_shadow(img, bars, 0.28, 10, 10, shadow_col)
-    img = glass(img, bars, bar_tint, bar_a, rim=0.55)
+    # Back group: barcode.
+    img = drop_shadow(img, bars, 0.30, 12, 12, shadow_col)
+    img = glass(img, bars, bar_tint, bar_a, frost=3)
 
-    # Lens: shadow, then a faint glass pane inside the ring that magnifies the
-    # bars beneath it, then the ring and dot.
-    img = drop_shadow(img, lens_area, 0.32, 22, 18, shadow_col)
-    mag = magnify(img, EYE_CX, EYE_CY, 1.4)
-    pane = f(lens_area)
-    frosted = mag * (1 - lens_fill_a) + 255 * lens_fill_a
-    img = img * (1 - pane) + frosted * pane
-    # Specular sheen across the lens' upper-left.
-    sheen = Image.new("L", (N, N), 0)
-    ImageDraw.Draw(sheen).ellipse(
-        [px(EYE_CX - 330), px(EYE_CY - 360), px(EYE_CX + 120), px(EYE_CY - 20)], fill=255)
-    sheen = ImageChops.multiply(blur(sheen, 40), lens_area)
-    s = f(sheen) * 0.16
-    img = img * (1 - s) + 255 * s
-
-    img = glass(img, ring, ring_tint, ring_a, rim=1.0)
-    img = drop_shadow(img, dotm, 0.25, 8, 6, shadow_col)
-    img = glass(img, dotm, ring_tint, ring_a, rim=1.0)
+    # Front group: the lens. Shadow under the whole lens, a clear window that
+    # magnifies the bars, then the glass ring and dot.
+    img = drop_shadow(img, lens_area, 0.38, 26, 22, shadow_col)
+    mag = magnify(img, EYE_CX, EYE_CY, 1.35)
+    w = f(window)
+    img = img * (1 - w) + (mag * 0.92 + 255 * 0.08) * w
+    img = glass(img, ring, lens_tint, lens_a, frost=10, refract_scale=1.12)
+    img = drop_shadow(img, dotm, 0.30, 10, 8, shadow_col)
+    img = glass(img, dotm, lens_tint, lens_a, frost=10, refract_scale=1.2)
 
     out = Image.fromarray(np.clip(img, 0, 255).astype(np.uint8))
     return out.resize((CANVAS, CANVAS), Image.LANCZOS)
