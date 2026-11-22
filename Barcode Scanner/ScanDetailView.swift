@@ -33,7 +33,7 @@ struct ScanDetailView: View {
             if let payload = result.payload, !payload.isEmpty {
                 // One action per row, the standard form layout for actions on the content above.
                 Section {
-                    Button(didCopy ? "Copied" : "Copy Text", systemImage: didCopy ? "checkmark" : "doc.on.doc") {
+                    Button(didCopy ? LocalizedStringKey("Copied") : "Copy Text", systemImage: didCopy ? "checkmark" : "doc.on.doc") {
                         UIPasteboard.general.string = payload
                         didCopy = true
                     }
@@ -47,8 +47,8 @@ struct ScanDetailView: View {
                 if let category = result.codeType?.category {
                     LabeledContent("Family", value: category.title)
                 }
-                LabeledContent("GS1 data", value: result.isGS1 ? "Yes" : "No")
-                LabeledContent("Colours inverted", value: result.isColorInverted ? "Yes" : "No")
+                LabeledContent("GS1 data", value: result.isGS1 ? String(localized: "Yes") : String(localized: "No"))
+                LabeledContent("Colours inverted", value: result.isColorInverted ? String(localized: "Yes") : String(localized: "No"))
                 LabeledContent("Scan confidence", value: result.confidence.formatted(.percent.precision(.fractionLength(0))))
             }
 
@@ -80,7 +80,7 @@ struct ScanDetailView: View {
                 } header: {
                     Text("Raw bytes")
                 } footer: {
-                    Text("\(count) bytes")
+                    Text(count.byteCountText)
                 }
             }
         }

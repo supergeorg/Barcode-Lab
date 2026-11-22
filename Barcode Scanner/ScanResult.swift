@@ -57,30 +57,31 @@ struct ScanResult: Identifiable, Sendable {
         switch descriptor {
         case let qr as CIQRCodeDescriptor:
             return [
-                Detail(label: "Version", value: "\(qr.symbolVersion) (\(17 + 4 * qr.symbolVersion) × \(17 + 4 * qr.symbolVersion) modules)"),
-                Detail(label: "Error correction", value: describe(qr.errorCorrectionLevel)),
-                Detail(label: "Mask pattern", value: "\(qr.maskPattern)"),
-                Detail(label: "Encoded bytes", value: "\(qr.errorCorrectedPayload.count)"),
+                Detail(label: String(localized: "Version"), value: "\(qr.symbolVersion)"),
+                Detail(label: String(localized: "Size in modules"), value: "\(17 + 4 * qr.symbolVersion) × \(17 + 4 * qr.symbolVersion)"),
+                Detail(label: String(localized: "Error correction"), value: describe(qr.errorCorrectionLevel)),
+                Detail(label: String(localized: "Mask pattern"), value: "\(qr.maskPattern)"),
+                Detail(label: String(localized: "Encoded bytes"), value: "\(qr.errorCorrectedPayload.count)"),
             ]
         case let aztec as CIAztecCodeDescriptor:
             return [
-                Detail(label: "Format", value: aztec.isCompact ? "Compact" : "Full-range"),
-                Detail(label: "Layers", value: "\(aztec.layerCount)"),
-                Detail(label: "Data codewords", value: "\(aztec.dataCodewordCount)"),
-                Detail(label: "Encoded bytes", value: "\(aztec.errorCorrectedPayload.count)"),
+                Detail(label: String(localized: "Format"), value: aztec.isCompact ? String(localized: "Compact") : String(localized: "Full-range")),
+                Detail(label: String(localized: "Layers"), value: "\(aztec.layerCount)"),
+                Detail(label: String(localized: "Data codewords"), value: "\(aztec.dataCodewordCount)"),
+                Detail(label: String(localized: "Encoded bytes"), value: "\(aztec.errorCorrectedPayload.count)"),
             ]
         case let pdf as CIPDF417CodeDescriptor:
             return [
-                Detail(label: "Format", value: pdf.isCompact ? "Compact (truncated)" : "Standard"),
-                Detail(label: "Rows", value: "\(pdf.rowCount)"),
-                Detail(label: "Data columns", value: "\(pdf.columnCount)"),
-                Detail(label: "Encoded bytes", value: "\(pdf.errorCorrectedPayload.count)"),
+                Detail(label: String(localized: "Format"), value: pdf.isCompact ? String(localized: "Compact (truncated)") : String(localized: "Standard")),
+                Detail(label: String(localized: "Rows"), value: "\(pdf.rowCount)"),
+                Detail(label: String(localized: "Data columns"), value: "\(pdf.columnCount)"),
+                Detail(label: String(localized: "Encoded bytes"), value: "\(pdf.errorCorrectedPayload.count)"),
             ]
         case let matrix as CIDataMatrixCodeDescriptor:
             return [
-                Detail(label: "Size", value: "\(matrix.rowCount) × \(matrix.columnCount) modules"),
-                Detail(label: "Error correction", value: describe(matrix.eccVersion)),
-                Detail(label: "Encoded bytes", value: "\(matrix.errorCorrectedPayload.count)"),
+                Detail(label: String(localized: "Size in modules"), value: "\(matrix.rowCount) × \(matrix.columnCount)"),
+                Detail(label: String(localized: "Error correction"), value: describe(matrix.eccVersion)),
+                Detail(label: String(localized: "Encoded bytes"), value: "\(matrix.errorCorrectedPayload.count)"),
             ]
         default:
             return []
@@ -89,11 +90,11 @@ struct ScanResult: Identifiable, Sendable {
 
     private static func describe(_ level: CIQRCodeDescriptor.ErrorCorrectionLevel) -> String {
         switch level {
-        case .levelL: "L (≈7 % recoverable)"
-        case .levelM: "M (≈15 % recoverable)"
-        case .levelQ: "Q (≈25 % recoverable)"
-        case .levelH: "H (≈30 % recoverable)"
-        @unknown default: "Unknown"
+        case .levelL: String(localized: "L (≈\(7.percentText) recoverable)")
+        case .levelM: String(localized: "M (≈\(15.percentText) recoverable)")
+        case .levelQ: String(localized: "Q (≈\(25.percentText) recoverable)")
+        case .levelH: String(localized: "H (≈\(30.percentText) recoverable)")
+        @unknown default: String(localized: "Unknown")
         }
     }
 
@@ -105,18 +106,18 @@ struct ScanResult: Identifiable, Sendable {
         case .v080: "ECC 080"
         case .v100: "ECC 100"
         case .v140: "ECC 140"
-        @unknown default: "Unknown"
+        @unknown default: String(localized: "Unknown")
         }
     }
 
     private static func describe(_ type: VNBarcodeCompositeType) -> String? {
         switch type {
         case .none: nil
-        case .linked: "Linked"
+        case .linked: String(localized: "Linked")
         case .gs1TypeA: "GS1 Composite A"
         case .gs1TypeB: "GS1 Composite B"
         case .gs1TypeC: "GS1 Composite C"
-        @unknown default: "Unknown"
+        @unknown default: String(localized: "Unknown")
         }
     }
 }

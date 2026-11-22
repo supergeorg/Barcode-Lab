@@ -41,10 +41,10 @@ nonisolated enum GeneratorType: String, CaseIterable, Identifiable, Hashable, Se
 
     var hint: String {
         switch self {
-        case .qr: "Any text, up to about 2,900 bytes at the lowest error correction."
-        case .aztec: "Any text, up to about 3,000 bytes. Popular for tickets and boarding passes."
-        case .pdf417: "Any text, up to about 1,800 bytes. Used on ID cards and shipping labels."
-        case .code128: "ASCII characters only. Keep it short so it fits on a label."
+        case .qr: String(localized: "Any text, up to about 2,900 bytes at the lowest error correction.")
+        case .aztec: String(localized: "Any text, up to about 3,000 bytes. Popular for tickets and boarding passes.")
+        case .pdf417: String(localized: "Any text, up to about 1,800 bytes. Used on ID cards and shipping labels.")
+        case .code128: String(localized: "ASCII characters only. Keep it short so it fits on a label.")
         }
     }
 }
@@ -60,10 +60,10 @@ nonisolated enum QRCorrectionLevel: String, CaseIterable, Identifiable, Sendable
 
     var name: String {
         switch self {
-        case .low: "Low (7 %)"
-        case .medium: "Medium (15 %)"
-        case .quartile: "Quartile (25 %)"
-        case .high: "High (30 %)"
+        case .low: String(localized: "Low (\(7.percentText))")
+        case .medium: String(localized: "Medium (\(15.percentText))")
+        case .quartile: String(localized: "Quartile (\(25.percentText))")
+        case .high: String(localized: "High (\(30.percentText))")
         }
     }
 }
@@ -92,10 +92,10 @@ nonisolated enum BarcodeGenerationError: LocalizedError, Equatable {
 
     var errorDescription: String? {
         switch self {
-        case .empty: "Enter some text to create a code."
-        case .unsupportedCharacters: "Code 128 only supports ASCII characters. Remove accents, emoji and other special characters."
-        case .tooLong: "This text is too long for the selected code type and settings."
-        case .renderFailed: "The code could not be drawn."
+        case .empty: String(localized: "Enter some text to create a code.")
+        case .unsupportedCharacters: String(localized: "Code 128 only supports ASCII characters. Remove accents, emoji and other special characters.")
+        case .tooLong: String(localized: "This text is too long for the selected code type and settings.")
+        case .renderFailed: String(localized: "The code could not be drawn.")
         }
     }
 }

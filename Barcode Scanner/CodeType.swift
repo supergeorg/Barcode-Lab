@@ -126,11 +126,11 @@ enum CodeType: String, CaseIterable, Identifiable, Hashable, Sendable {
 
         var title: String {
             switch self {
-            case .retail: "Retail barcodes"
-            case .code39Family: "Code 39 / Code 93 / Codabar family"
-            case .twoDimensional: "2D codes"
-            case .gs1: "GS1 family"
-            case .industrial: "Industrial codes"
+            case .retail: String(localized: "Retail barcodes")
+            case .code39Family: String(localized: "Code 39 / Code 93 / Codabar family")
+            case .twoDimensional: String(localized: "2D codes")
+            case .gs1: String(localized: "GS1 family")
+            case .industrial: String(localized: "Industrial codes")
             }
         }
 

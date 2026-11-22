@@ -83,8 +83,8 @@ struct ScanView: View {
             Label("Torch", systemImage: isTorchOn ? "flashlight.on.fill" : "flashlight.off.fill")
         }
         .disabled(isSwitchingTorch)
-        .accessibilityValue(isTorchOn ? "On" : "Off")
-        .accessibilityHint(isTorchOn ? "Turns the torch off" : "Turns the torch on")
+        .accessibilityValue(isTorchOn ? Text("On") : Text("Off"))
+        .accessibilityHint(isTorchOn ? Text("Turns the torch off") : Text("Turns the torch on"))
 
         if isTorchOn {
             button

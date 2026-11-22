@@ -92,8 +92,8 @@ struct BarcodeGeneratorTests {
 
         let result = ScanResult(observation: observation)
         let labels = result.structure.map(\.label)
-        #expect(labels.contains("Version"))
-        #expect(result.structure.first { $0.label == "Error correction" }?.value.hasPrefix("H") == true)
+        #expect(labels.contains(String(localized: "Version")))
+        #expect(result.structure.first { $0.label == String(localized: "Error correction") }?.value.hasPrefix("H") == true)
     }
 
     private func detect(in image: UIImage, symbology: VNBarcodeSymbology) throws -> VNBarcodeObservation? {
