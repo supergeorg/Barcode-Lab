@@ -43,16 +43,16 @@
   ],
   "groups": [
     {
-      "name": "Lens",
+      "name": "Magnifier",
       "layers": [
         {
-          "name": "Dot",
-          "image-name": "EyeDot.svg",
+          "name": "Rim",
+          "image-name": "Rim.svg",
           "glass": true,
           "fill-specializations": [
             {
               "value": {
-                "solid": "srgb:1.00000,1.00000,1.00000,1.00000"
+                "solid": "srgb:1.00000,1.00000,1.00000,0.95000"
               }
             },
             {
@@ -64,19 +64,38 @@
           ]
         },
         {
-          "name": "Ring",
-          "image-name": "EyeRing.svg",
+          "name": "Handle",
+          "image-name": "Handle.svg",
           "glass": true,
           "fill-specializations": [
             {
               "value": {
-                "solid": "srgb:1.00000,1.00000,1.00000,0.92000"
+                "solid": "srgb:1.00000,1.00000,1.00000,0.95000"
               }
             },
             {
               "appearance": "dark",
               "value": {
                 "solid": "srgb:1.00000,0.54118,0.23922,1.00000"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Lens",
+          "image-name": "Lens.svg",
+          "glass": true,
+          "opacity": 0.35,
+          "fill-specializations": [
+            {
+              "value": {
+                "solid": "srgb:1.00000,1.00000,1.00000,0.25000"
+              }
+            },
+            {
+              "appearance": "dark",
+              "value": {
+                "solid": "srgb:1.00000,1.00000,1.00000,0.12000"
               }
             }
           ]

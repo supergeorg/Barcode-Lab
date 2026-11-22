@@ -8,10 +8,9 @@ Outputs:
     These approximate the glass look (refraction, rim light, shadow) so the
     icon can be reviewed without Xcode.
 
-Concept: a 1D barcode with a QR "finder eye" lens sitting on top of it.
-The lens magnifies the bars beneath it, which reads as "look closer at a
-code" (scan + detail), and the pairing of a 1D and a 2D code says the app
-handles both and can make them too.
+Concept: a magnifying glass over a barcode. The glass lens magnifies the
+bars beneath it, which reads as "look closer at a code": scanning, plus the
+detail view that explains what a code contains.
 
 Usage: python3 generate_app_icon.py <icon-bundle-dir> <png-out-dir>
 """
@@ -34,23 +33,22 @@ BAR_WIDTHS_FROM_CENTRE = [44, 16, 34, 16, 44, 16, 30]
 BAR_GAP = 20
 BAR_RADIUS = 8
 
-# QR finder eye ("lens"): outer ring + inner dot, centred on the canvas.
-EYE_CX, EYE_CY = 512, 512
-EYE_OUTER = 404        # side length of outer square
-EYE_RING = 68          # ring thickness
-EYE_OUTER_R = 116      # outer corner radius
-EYE_DOT = 148          # inner dot side length
-EYE_DOT_R = 44
+# Magnifying glass: a round lens with a handle towards the bottom right.
+# The lens sits up-left of centre so the whole glyph (lens + handle) is
+# optically centred on the canvas.
+LENS_CX, LENS_CY = 456, 456
+LENS_R = 214           # outer radius of the rim
+LENS_RIM = 54          # rim thickness
+HANDLE_W = 88          # handle thickness
+HANDLE_START = LENS_R - 16   # distance from lens centre where the handle starts
+HANDLE_LEN = 236
 
 
-def eye_rects():
-    h = EYE_OUTER / 2
-    outer = (EYE_CX - h, EYE_CY - h, EYE_CX + h, EYE_CY + h, EYE_OUTER_R)
-    ih = h - EYE_RING
-    inner = (EYE_CX - ih, EYE_CY - ih, EYE_CX + ih, EYE_CY + ih, EYE_OUTER_R - EYE_RING * 0.7)
-    d = EYE_DOT / 2
-    dot = (EYE_CX - d, EYE_CY - d, EYE_CX + d, EYE_CY + d, EYE_DOT_R)
-    return outer, inner, dot
+def handle_geometry():
+    """Returns the handle's centre and length; it points at 45° down-right."""
+    mid = HANDLE_START + HANDLE_LEN / 2
+    k = mid / 2 ** 0.5
+    return LENS_CX + k, LENS_CY + k
 
 
 def bar_rects():
@@ -85,27 +83,27 @@ def bars_svg():
     return svg_doc("\n".join(svg_rrect(*r) for r in bar_rects()))
 
 
-def eye_ring_svg():
-    outer, inner, _ = eye_rects()
-    ox0, oy0, ox1, oy1, orr = outer
-    ix0, iy0, ix1, iy1, ir = inner
+def circle_path(cx, cy, r, cw=True):
+    sweep = 1 if cw else 0
+    return (f"M{cx - r:g},{cy:g} A{r:g},{r:g} 0 1 {sweep} {cx + r:g},{cy:g} "
+            f"A{r:g},{r:g} 0 1 {sweep} {cx - r:g},{cy:g} Z")
 
-    def path(x0, y0, x1, y1, r, cw=True):
-        if cw:
-            return (f"M{x0 + r:g},{y0:g} H{x1 - r:g} A{r:g},{r:g} 0 0 1 {x1:g},{y0 + r:g} "
-                    f"V{y1 - r:g} A{r:g},{r:g} 0 0 1 {x1 - r:g},{y1:g} H{x0 + r:g} "
-                    f"A{r:g},{r:g} 0 0 1 {x0:g},{y1 - r:g} V{y0 + r:g} A{r:g},{r:g} 0 0 1 {x0 + r:g},{y0:g} Z")
-        return (f"M{x0 + r:g},{y0:g} A{r:g},{r:g} 0 0 0 {x0:g},{y0 + r:g} V{y1 - r:g} "
-                f"A{r:g},{r:g} 0 0 0 {x0 + r:g},{y1:g} H{x1 - r:g} A{r:g},{r:g} 0 0 0 {x1:g},{y1 - r:g} "
-                f"V{y0 + r:g} A{r:g},{r:g} 0 0 0 {x1 - r:g},{y0:g} Z")
 
-    d = path(ox0, oy0, ox1, oy1, orr) + " " + path(ix0, iy0, ix1, iy1, ir, cw=False)
+def rim_svg():
+    d = circle_path(LENS_CX, LENS_CY, LENS_R) + " " + circle_path(LENS_CX, LENS_CY, LENS_R - LENS_RIM, cw=False)
     return svg_doc(f'<path fill-rule="evenodd" d="{d}"/>')
 
 
-def eye_dot_svg():
-    _, _, dot = eye_rects()
-    return svg_doc(svg_rrect(*dot))
+def lens_glass_svg():
+    return svg_doc(f'<circle cx="{LENS_CX:g}" cy="{LENS_CY:g}" r="{LENS_R - LENS_RIM + 2:g}"/>')
+
+
+def handle_svg():
+    hx, hy = handle_geometry()
+    return svg_doc(
+        f'<rect x="{hx - HANDLE_LEN / 2:g}" y="{hy - HANDLE_W / 2:g}" width="{HANDLE_LEN:g}" '
+        f'height="{HANDLE_W:g}" rx="{HANDLE_W / 2:g}" transform="rotate(45 {hx:g} {hy:g})"/>'
+    )
 
 
 # --- Icon Composer document --------------------------------------------------
@@ -145,12 +143,16 @@ def icon_json():
         # Groups are listed front to back.
         "groups": [
             {
-                "name": "Lens",
+                "name": "Magnifier",
                 "layers": [
-                    {"name": "Dot", "image-name": "EyeDot.svg", "glass": True,
-                     "fill-specializations": solid(srgb("#FFFFFF"), srgb(ACCENT_DARK))},
-                    {"name": "Ring", "image-name": "EyeRing.svg", "glass": True,
-                     "fill-specializations": solid(srgb("#FFFFFF", 0.92), srgb(ACCENT_DARK))},
+                    {"name": "Rim", "image-name": "Rim.svg", "glass": True,
+                     "fill-specializations": solid(srgb("#FFFFFF", 0.95), srgb(ACCENT_DARK))},
+                    {"name": "Handle", "image-name": "Handle.svg", "glass": True,
+                     "fill-specializations": solid(srgb("#FFFFFF", 0.95), srgb(ACCENT_DARK))},
+                    # A nearly clear glass disc: with refractivity on, Liquid
+                    # Glass bends and magnifies the bars behind it.
+                    {"name": "Lens", "image-name": "Lens.svg", "glass": True, "opacity": 0.35,
+                     "fill-specializations": solid(srgb("#FFFFFF", 0.25), srgb("#FFFFFF", 0.12))},
                 ],
                 "lighting": "combined",
                 "specular": True,
@@ -179,8 +181,8 @@ def icon_json():
 def write_icon_bundle(path):
     assets = os.path.join(path, "Assets")
     os.makedirs(assets, exist_ok=True)
-    for name, content in [("Bars.svg", bars_svg()), ("EyeRing.svg", eye_ring_svg()),
-                          ("EyeDot.svg", eye_dot_svg())]:
+    for name, content in [("Bars.svg", bars_svg()), ("Rim.svg", rim_svg()),
+                          ("Handle.svg", handle_svg()), ("Lens.svg", lens_glass_svg())]:
         with open(os.path.join(assets, name), "w") as f:
             f.write(content)
     with open(os.path.join(path, "icon.json"), "w") as f:
@@ -292,14 +294,29 @@ APPEARANCES = {
 }
 
 
+def circle_mask(cx, cy, r):
+    m = Image.new("L", (N, N), 0)
+    ImageDraw.Draw(m).ellipse([px(cx - r), px(cy - r), px(cx + r), px(cy + r)], fill=255)
+    return m
+
+
+def handle_mask():
+    hx, hy = handle_geometry()
+    m = Image.new("L", (N, N), 0)
+    ImageDraw.Draw(m).rounded_rectangle(
+        [px(hx - HANDLE_LEN / 2), px(hy - HANDLE_W / 2), px(hx + HANDLE_LEN / 2), px(hy + HANDLE_W / 2)],
+        radius=px(HANDLE_W / 2), fill=255)
+    return m.rotate(-45, resample=Image.BICUBIC, center=(px(hx), px(hy)))
+
+
 def render(appearance):
     top, bottom, bar_tint, bar_a, lens_tint, lens_a, shadow_col = APPEARANCES[appearance]
-    outer, inner, dot = eye_rects()
     bars = mask_from(bar_rects())
-    ring = mask_from([outer], [inner])
-    dotm = mask_from([dot])
-    lens_area = mask_from([outer])
-    window = mask_from([inner])
+    disc = circle_mask(LENS_CX, LENS_CY, LENS_R)
+    window = circle_mask(LENS_CX, LENS_CY, LENS_R - LENS_RIM + 1)
+    rim = ImageChops.subtract(disc, circle_mask(LENS_CX, LENS_CY, LENS_R - LENS_RIM))
+    handle = ImageChops.subtract(handle_mask(), disc)
+    whole = ImageChops.lighter(disc, handle)
 
     img = gradient(top, bottom)
 
@@ -307,15 +324,21 @@ def render(appearance):
     img = drop_shadow(img, bars, 0.30, 12, 12, shadow_col)
     img = glass(img, bars, bar_tint, bar_a, frost=3)
 
-    # Front group: the lens. Shadow under the whole lens, a clear window that
-    # magnifies the bars, then the glass ring and dot.
-    img = drop_shadow(img, lens_area, 0.38, 26, 22, shadow_col)
-    mag = magnify(img, EYE_CX, EYE_CY, 1.35)
+    # Front group: the magnifier. One shadow for the whole glyph, a clear
+    # lens that magnifies the bars, then the glass handle and rim.
+    img = drop_shadow(img, whole, 0.38, 26, 22, shadow_col)
+    mag = magnify(img, LENS_CX, LENS_CY, 1.45)
     w = f(window)
-    img = img * (1 - w) + (mag * 0.92 + 255 * 0.08) * w
-    img = glass(img, ring, lens_tint, lens_a, frost=10, refract_scale=1.12)
-    img = drop_shadow(img, dotm, 0.30, 10, 8, shadow_col)
-    img = glass(img, dotm, lens_tint, lens_a, frost=10, refract_scale=1.2)
+    lens = mag * 0.9 + 255 * 0.1
+    # Curved-glass sheen: a soft highlight across the lens' upper left.
+    sheen = Image.new("L", (N, N), 0)
+    ImageDraw.Draw(sheen).ellipse(
+        [px(LENS_CX - 190), px(LENS_CY - 190), px(LENS_CX + 40), px(LENS_CY - 20)], fill=255)
+    sh = f(ImageChops.multiply(blur(sheen, 30), window)) * 0.22
+    lens = lens * (1 - sh) + 255 * sh
+    img = img * (1 - w) + lens * w
+    img = glass(img, handle, lens_tint, lens_a, frost=10, refract_scale=1.1, centre=handle_geometry())
+    img = glass(img, rim, lens_tint, lens_a, frost=10, refract_scale=1.1, centre=(LENS_CX, LENS_CY))
 
     out = Image.fromarray(np.clip(img, 0, 255).astype(np.uint8))
     return out.resize((CANVAS, CANVAS), Image.LANCZOS)
