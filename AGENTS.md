@@ -37,6 +37,10 @@ These are product decisions by the owner. Don't break them, and don't propose ch
 - Doc comments use `///` and start with a one-line summary. Comment the *why*, not the *what*.
 - `CodeType` raw values are persisted keys. Never rename or reorder in a way that changes a raw value.
 - User-facing text: sentence case, plain language, no jargon in primary labels. Technical detail belongs in the detail sheet's Structure section.
+- Localization: every user-facing string must be translatable and translated. SwiftUI literals (`Text("…")`, `Button("…")`) are localized automatically; strings built in models or returned as `String` must use `String(localized:)`. Watch for ternaries passed as a `value:` or into a `String` parameter, which are not localized.
+  - Add each new string to `Barcode Scanner/Localizable.xcstrings` (permission prompts go in `InfoPlist.xcstrings`) with a translation for every language listed in `knownRegions`. Russian is deliberately not supported; don't add it.
+  - Keep numbers out of keys: interpolate `percentText` / `byteCountText` from `Formatting.swift` (or another `FormatStyle`) so each locale formats them, and use positional specifiers (`%1$@`, `%2$@`) in translations that reorder arguments.
+  - Symbology names (QR, EAN-13, Code 128, …) stay untranslated.
 - Accessibility: every image and icon-only button needs a label; support Dynamic Type and dark mode; keep controls readable over the live camera.
 
 ## Design

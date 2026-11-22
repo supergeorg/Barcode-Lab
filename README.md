@@ -16,6 +16,12 @@ A small iOS app for reading and creating barcodes. It runs entirely on the devic
   - **Raw bytes**: a hex dump of the payload.
 - Torch toggle for scanning in the dark.
 
+**Languages**
+
+- English, plus all other official EU languages: Bulgarian, Croatian, Czech, Danish, Dutch, Estonian, Finnish, French, German, Greek, Hungarian, Irish, Italian, Latvian, Lithuanian, Maltese, Polish, Portuguese (Portugal), Romanian, Slovak, Slovenian, Spanish and Swedish.
+- Also Arabic, Chinese (Simplified and Traditional), Hindi, Japanese, Korean, Norwegian Bokmål, Portuguese (Brazil), Turkish and Ukrainian.
+- Translations live in `Localizable.xcstrings` and `InfoPlist.xcstrings` (permission prompts). They were machine-written and haven't been reviewed by native speakers yet.
+
 **Create**
 
 - Generates QR, Aztec, PDF417 and Code 128 codes with Core Image.
@@ -57,6 +63,8 @@ The round-trip tests (generate a code, then detect it with Vision) need a real d
 | `Barcode Scanner/Barcode_ScannerApp.swift` | App entry point and the Scan / Create tab view |
 | `Barcode Scanner/ScanView.swift` | Scan tab: camera, torch, permission and empty states |
 | `Barcode Scanner/Scanner.swift` | `UIViewControllerRepresentable` wrapper around `DataScannerViewController` |
+| `Barcode Scanner/Formatting.swift` | Locale-aware percent and byte count formatting used inside translated strings |
+| `Barcode Scanner/Localizable.xcstrings` | String Catalog with every UI string and its translations |
 | `Barcode Scanner/ScanResult.swift` | Model for a scanned code and its technical details |
 | `Barcode Scanner/ScanDetailView.swift` | Detail sheet shown after a scan |
 | `Barcode Scanner/CodeType.swift` | Supported symbologies, their names and categories, and scanner settings |

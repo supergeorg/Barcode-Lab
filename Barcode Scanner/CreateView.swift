@@ -49,7 +49,7 @@ struct CreateView: View {
                     HStack(alignment: .top) {
                         Text(request.type.hint)
                         Spacer()
-                        Text("\(request.text.utf8.count) bytes")
+                        Text(request.text.utf8.count.byteCountText)
                             .monospacedDigit()
                     }
                 }
@@ -110,7 +110,7 @@ struct CreateView: View {
                 .frame(maxWidth: .infinity, minHeight: 200)
         } else {
             ContentUnavailableView {
-                Label(error == .empty ? "Nothing to show yet" : "Can't create this code", systemImage: error == .empty ? "qrcode" : "exclamationmark.triangle")
+                Label(error == .empty ? LocalizedStringKey("Nothing to show yet") : "Can't create this code", systemImage: error == .empty ? "qrcode" : "exclamationmark.triangle")
             } description: {
                 Text(error?.errorDescription ?? "")
             }
@@ -122,7 +122,7 @@ struct CreateView: View {
     private func actionRows(for image: UIImage, png: Data) -> some View {
         Button("Copy Image", systemImage: "doc.on.doc") {
             UIPasteboard.general.image = image
-            status = Status("Copied")
+            status = Status(String(localized: "Copied"))
         }
         .sensoryFeedback(trigger: status) { _, new in
             guard let new else { return nil }
@@ -156,12 +156,12 @@ struct CreateView: View {
             }
         case .aztec:
             Section {
-                LabeledContent("Error correction", value: "\(Int(request.aztecCorrection)) %")
+                LabeledContent("Error correction", value: Int(request.aztecCorrection).percentText)
                 Slider(value: $request.aztecCorrection, in: 5...95, step: 1)
             } header: {
                 Text("Options")
             } footer: {
-                Text("23 % is the recommended default.")
+                Text("\(23.percentText) is the recommended default.")
             }
         case .pdf417:
             Section("Options") {
@@ -171,7 +171,7 @@ struct CreateView: View {
             }
         case .code128:
             Section("Options") {
-                LabeledContent("Quiet zone", value: "\(Int(request.code128QuietSpace)) modules")
+                LabeledContent("Quiet zone in modules", value: "\(Int(request.code128QuietSpace))")
                 Slider(value: $request.code128QuietSpace, in: 0...30, step: 1)
                 LabeledContent("Bar height", value: "\(Int(request.code128Height))")
                 Slider(value: $request.code128Height, in: 10...150, step: 5)
@@ -209,7 +209,7 @@ struct CreateView: View {
     private func save(_ png: Data) async {
         let access = await PHPhotoLibrary.requestAuthorization(for: .addOnly)
         guard access == .authorized || access == .limited else {
-            status = Status("Allow adding photos in Settings to save codes.", isError: true)
+            status = Status(String(localized: "Allow adding photos in Settings to save codes."), isError: true)
             return
         }
         do {
@@ -218,9 +218,9 @@ struct CreateView: View {
             try await PHPhotoLibrary.shared().performChanges { @Sendable in
                 PHAssetCreationRequest.forAsset().addResource(with: .photo, data: png, options: nil)
             }
-            status = Status("Saved to Photos")
+            status = Status(String(localized: "Saved to Photos"))
         } catch {
-            status = Status("Couldn't save: \(error.localizedDescription)", isError: true)
+            status = Status(String(localized: "Couldn't save: \(error.localizedDescription)"), isError: true)
         }
     }
 
