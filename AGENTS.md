@@ -66,13 +66,13 @@ xcodebuild test \
 
 ## App icon
 
-The icon PNGs in `Assets.xcassets/AppIcon.appiconset` (light, dark, tinted) are generated. Edit `Design/AppIcon/generate_app_icon.py` and regenerate:
+The app icon is an Icon Composer document, `Barcode Scanner/AppIcon.icon` (icon.json + SVG layers), which Xcode uses for the Liquid Glass icon. The PNGs in `Assets.xcassets/AppIcon.appiconset` are flattened fallbacks. Both are generated. Edit `Design/AppIcon/generate_app_icon.py` and regenerate:
 
 ```sh
-python3 Design/AppIcon/generate_app_icon.py "Barcode Scanner/Assets.xcassets/AppIcon.appiconset"
+python3 Design/AppIcon/generate_app_icon.py "Barcode Scanner/AppIcon.icon" "Barcode Scanner/Assets.xcassets/AppIcon.appiconset"
 ```
 
-The script needs Pillow. It's a design tool, not part of the app, so it is the one place outside Apple frameworks.
+The script needs Pillow and NumPy. It's a design tool, not part of the app, so it is the one place outside Apple frameworks.
 
 ## Pull requests
 
