@@ -5,64 +5,79 @@
 //  Created by Georg Meißner on 07.11.25.
 //
 
-import AVFoundation
 import SwiftUI
 import Vision
 import VisionKit
 
-@MainActor
+/// Live camera scanner backed by VisionKit's `DataScannerViewController`.
+///
+/// Reports the first code it recognises through `onScan`. Scanning runs while
+/// `isScanning` is true; the parent pauses it while a result is on screen.
 struct CodeScannerView: UIViewControllerRepresentable {
-    @Binding var code: String
-    @Binding var codeType: VNBarcodeSymbology?
-    @Binding var isTorchOn: Bool
+    var codeTypes: [CodeType]
+    var isScanning: Bool
+    var onScan: (ScanResult) -> Void
 
     func makeUIViewController(context: Context) -> DataScannerViewController {
-        let scannerViewController = DataScannerViewController(
-            recognizedDataTypes: [
-                .barcode(symbologies: getSavedCodeTypes())
-            ],
+        let scanner = DataScannerViewController(
+            recognizedDataTypes: [.barcode(symbologies: codeTypes.map(\.symbology))],
             qualityLevel: .accurate,
             recognizesMultipleItems: false,
             isHighFrameRateTrackingEnabled: false,
+            isGuidanceEnabled: true,
             isHighlightingEnabled: true
         )
-
-        scannerViewController.delegate = context.coordinator
-
-        // Start scanning immediately after creation
-        try? scannerViewController.startScanning()
-
-        return scannerViewController
+        scanner.delegate = context.coordinator
+        return scanner
     }
 
-    func updateUIViewController(
-        _ uiViewController: DataScannerViewController,
-        context: Context
-    ) {
-        // Handle any updates if needed
+    func updateUIViewController(_ scanner: DataScannerViewController, context: Context) {
+        context.coordinator.onScan = onScan
+        context.coordinator.wantsScanning = isScanning
+        if isScanning, !scanner.isScanning {
+            do {
+                try scanner.startScanning()
+            } catch {
+                // Starting can fail while the view isn't in a window yet (first update).
+                // Retry once on the next main-actor turn, if scanning is still wanted.
+                Task { [weak scanner, coordinator = context.coordinator] in
+                    guard let scanner, coordinator.wantsScanning, !scanner.isScanning else { return }
+                    try? scanner.startScanning()
+                }
+            }
+        } else if !isScanning, scanner.isScanning {
+            scanner.stopScanning()
+        }
+    }
+
+    static func dismantleUIViewController(_ scanner: DataScannerViewController, coordinator: Coordinator) {
+        scanner.stopScanning()
     }
 
     func makeCoordinator() -> Coordinator {
-        Coordinator(self)
+        Coordinator(onScan: onScan)
     }
 
-    class Coordinator: NSObject, DataScannerViewControllerDelegate {
-        var parent: CodeScannerView
+    final class Coordinator: NSObject, DataScannerViewControllerDelegate {
+        var onScan: (ScanResult) -> Void
+        var wantsScanning = false
 
-        init(_ parent: CodeScannerView) {
-            self.parent = parent
+        init(onScan: @escaping (ScanResult) -> Void) {
+            self.onScan = onScan
         }
 
-        func dataScanner(
-            _ dataScanner: DataScannerViewController,
-            didAdd addedItems: [RecognizedItem],
-            allItems: [RecognizedItem]
-        ) {
+        func dataScanner(_ dataScanner: DataScannerViewController, didAdd addedItems: [RecognizedItem], allItems: [RecognizedItem]) {
             for item in addedItems {
-                if case .barcode(let code) = item {
-                    parent.code = code.payloadStringValue ?? ""
-                    parent.codeType = code.observation.symbology
+                if case .barcode(let barcode) = item {
+                    onScan(ScanResult(observation: barcode.observation))
+                    return
                 }
+            }
+        }
+
+        func dataScanner(_ dataScanner: DataScannerViewController, didTapOn item: RecognizedItem) {
+            if case .barcode(let barcode) = item {
+                onScan(ScanResult(observation: barcode.observation))
             }
         }
     }
