@@ -33,8 +33,18 @@ struct CodeScannerView: UIViewControllerRepresentable {
 
     func updateUIViewController(_ scanner: DataScannerViewController, context: Context) {
         context.coordinator.onScan = onScan
+        context.coordinator.wantsScanning = isScanning
         if isScanning, !scanner.isScanning {
-            try? scanner.startScanning()
+            do {
+                try scanner.startScanning()
+            } catch {
+                // Starting can fail while the view isn't in a window yet (first update).
+                // Retry once on the next main-actor turn, if scanning is still wanted.
+                Task { [weak scanner, coordinator = context.coordinator] in
+                    guard let scanner, coordinator.wantsScanning, !scanner.isScanning else { return }
+                    try? scanner.startScanning()
+                }
+            }
         } else if !isScanning, scanner.isScanning {
             scanner.stopScanning()
         }
@@ -50,6 +60,7 @@ struct CodeScannerView: UIViewControllerRepresentable {
 
     final class Coordinator: NSObject, DataScannerViewControllerDelegate {
         var onScan: (ScanResult) -> Void
+        var wantsScanning = false
 
         init(onScan: @escaping (ScanResult) -> Void) {
             self.onScan = onScan

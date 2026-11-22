@@ -13,7 +13,8 @@ enum Torch {
         AVCaptureDevice.default(.builtInWideAngleCamera, for: .video, position: .back)
     }
 
-    static var isAvailable: Bool { device?.hasTorch ?? false }
+    /// Looked up once: the hardware doesn't change while the app runs.
+    static let isAvailable: Bool = device?.hasTorch ?? false
 
     static func set(on: Bool) {
         guard let device, device.hasTorch else { return }

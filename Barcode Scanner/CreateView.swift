@@ -15,8 +15,10 @@ import UniformTypeIdentifiers
 struct CreateView: View {
     @State private var request = BarcodeRequest()
     @State private var image: UIImage?
+    /// PNG of `image`, encoded once per render rather than on every body pass.
+    @State private var png: Data?
     @State private var error: BarcodeGenerationError?
-    @State private var status: String?
+    @State private var status: Status?
     @FocusState private var isEditing: Bool
 
     var body: some View {
@@ -53,13 +55,13 @@ struct CreateView: View {
 
                 Section("Preview") {
                     preview
-                    if let image {
-                        actions(for: image)
+                    if let image, let png {
+                        actions(for: image, png: png)
                     }
                     if let status {
-                        Text(status)
+                        Text(status.message)
                             .font(.footnote)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(status.isError ? AnyShapeStyle(.red) : AnyShapeStyle(.secondary))
                     }
                 }
 
@@ -99,27 +101,28 @@ struct CreateView: View {
         }
     }
 
-    private func actions(for image: UIImage) -> some View {
+    private func actions(for image: UIImage, png: Data) -> some View {
         HStack {
-            if let png = image.pngData() {
-                ShareLink(
-                    item: BarcodeImageFile(png: png),
-                    preview: SharePreview("\(request.type.name) code", image: Image(uiImage: image))
-                )
-            }
+            ShareLink(
+                item: BarcodeImageFile(png: png),
+                preview: SharePreview("\(request.type.name) code", image: Image(uiImage: image))
+            )
             Spacer()
             Button("Copy", systemImage: "doc.on.doc") {
                 UIPasteboard.general.image = image
-                status = "Copied"
+                status = Status("Copied")
             }
             Spacer()
             Button("Save", systemImage: "square.and.arrow.down") {
-                Task { await save(image) }
+                Task { await save(png) }
             }
         }
         .buttonStyle(.borderless)
         .labelStyle(.titleAndIcon)
-        .sensoryFeedback(.success, trigger: status) { _, new in new != nil }
+        .sensoryFeedback(trigger: status) { _, new in
+            guard let new else { return nil }
+            return new.isError ? .error : .success
+        }
     }
 
     // MARK: - Options
@@ -169,33 +172,44 @@ struct CreateView: View {
     private func render() {
         status = nil
         do {
-            image = try BarcodeGenerator.image(for: request)
-            error = nil
+            let rendered = try BarcodeGenerator.image(for: request)
+            image = rendered
+            png = rendered.pngData()
+            error = png == nil ? .renderFailed : nil
         } catch {
             image = nil
+            png = nil
             self.error = error
         }
     }
 
-    private func save(_ image: UIImage) async {
-        guard let png = image.pngData() else { return }
+    private func save(_ png: Data) async {
         let access = await PHPhotoLibrary.requestAuthorization(for: .addOnly)
         guard access == .authorized || access == .limited else {
-            status = "Allow adding photos in Settings to save codes."
+            status = Status("Allow adding photos in Settings to save codes.", isError: true)
             return
         }
         do {
-            try await Self.addToPhotoLibrary(png)
-            status = "Saved to Photos"
+            // Photos runs this block on its own serial queue. `@Sendable` keeps it from
+            // inheriting main-actor isolation, which would trap at runtime.
+            try await PHPhotoLibrary.shared().performChanges { @Sendable in
+                PHAssetCreationRequest.forAsset().addResource(with: .photo, data: png, options: nil)
+            }
+            status = Status("Saved to Photos")
         } catch {
-            status = "Couldn't save: \(error.localizedDescription)"
+            status = Status("Couldn't save: \(error.localizedDescription)", isError: true)
         }
     }
 
-    /// Photos runs the change block on its own queue, so keep it off the main actor.
-    nonisolated private static func addToPhotoLibrary(_ png: Data) async throws {
-        try await PHPhotoLibrary.shared().performChanges {
-            PHAssetCreationRequest.forAsset().addResource(with: .photo, data: png, options: nil)
+    /// Feedback shown under the preview after Copy or Save.
+    private struct Status: Equatable {
+        let id = UUID()
+        var message: String
+        var isError = false
+
+        init(_ message: String, isError: Bool = false) {
+            self.message = message
+            self.isError = isError
         }
     }
 }

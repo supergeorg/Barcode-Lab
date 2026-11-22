@@ -15,10 +15,17 @@ struct ScanView: View {
     @State private var result: ScanResult?
     @State private var showSettings = false
     @State private var isTorchOn = false
+    /// False while another tab is showing, so the camera isn't left running off-screen.
+    @State private var isVisible = false
     @State private var cameraAccess = AVCaptureDevice.authorizationStatus(for: .video)
 
     private var enabledCodeTypes: [CodeType] {
         ScannerSettings.enabledCodeTypes(disabled: ScannerSettings.decode(disabledStorage))
+    }
+
+    /// The torch only helps when the live scanner is on screen.
+    private var canUseTorch: Bool {
+        Torch.isAvailable && cameraAccess == .authorized && DataScannerViewController.isSupported
     }
 
     var body: some View {
@@ -30,7 +37,7 @@ struct ScanView: View {
                     ToolbarItem(placement: .topBarLeading) {
                         Button("Barcode types", systemImage: "slider.horizontal.3") { showSettings = true }
                     }
-                    if Torch.isAvailable {
+                    if canUseTorch {
                         ToolbarItem(placement: .topBarTrailing) {
                             Button(isTorchOn ? "Turn torch off" : "Turn torch on", systemImage: isTorchOn ? "flashlight.on.fill" : "flashlight.off.fill") {
                                 isTorchOn.toggle()
@@ -54,7 +61,9 @@ struct ScanView: View {
                         cameraAccess = AVCaptureDevice.authorizationStatus(for: .video)
                     }
                 }
+                .onAppear { isVisible = true }
                 .onDisappear {
+                    isVisible = false
                     isTorchOn = false
                     Torch.set(on: false)
                 }
@@ -92,7 +101,7 @@ struct ScanView: View {
                 Button("Choose types") { showSettings = true }
             }
         } else {
-            CodeScannerView(codeTypes: enabledCodeTypes, isScanning: result == nil && !showSettings) { scanned in
+            CodeScannerView(codeTypes: enabledCodeTypes, isScanning: isVisible && result == nil && !showSettings) { scanned in
                 if result == nil { result = scanned }
             }
             // Recreate the scanner when the set of enabled types changes.
