@@ -23,7 +23,7 @@ struct ScanDetailView: View {
                         .font(.body.monospaced())
                         .textSelection(.enabled)
                         .frame(maxWidth: .infinity, alignment: .leading)
-                    LabeledContent("Characters", value: "\(payload.count)")
+                    LabeledContent("Characters", value: payload.count.formatted())
                 } else {
                     Text("The code has no text content. Its raw bytes are shown below.")
                         .foregroundStyle(.secondary)
@@ -38,6 +38,12 @@ struct ScanDetailView: View {
                         didCopy = true
                     }
                     .sensoryFeedback(.success, trigger: didCopy) { _, new in new }
+                    // Go back to "Copy Text" after a moment, so copying again is clearly possible.
+                    .task(id: didCopy) {
+                        guard didCopy else { return }
+                        try? await Task.sleep(for: .seconds(2))
+                        if !Task.isCancelled { didCopy = false }
+                    }
                     ShareLink(item: payload)
                 }
             }

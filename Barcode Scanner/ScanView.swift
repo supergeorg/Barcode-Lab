@@ -12,14 +12,18 @@ import VisionKit
 /// The Scan tab: live camera, torch and settings, and the detail sheet for a result.
 struct ScanView: View {
     @AppStorage(ScannerSettings.disabledCodeTypesKey) private var disabledStorage: String = ""
+    @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.openURL) private var openURL
     @State private var result: ScanResult?
     @State private var showSettings = false
-    /// Mirrors the hardware: only set from what `Torch.set` reports back.
-    @State private var isTorchOn = false
-    @State private var isSwitchingTorch = false
+    @State private var torch = TorchController()
     /// False while another tab is showing, so the camera isn't left running off-screen.
     @State private var isVisible = false
     @State private var cameraAccess = AVCaptureDevice.authorizationStatus(for: .video)
+    /// Set when the camera couldn't start, for example because another app is using it.
+    @State private var isCameraUnavailable = false
+    /// Changing this recreates the scanner, for "Try again".
+    @State private var scannerGeneration = 0
 
     private var enabledCodeTypes: [CodeType] {
         ScannerSettings.enabledCodeTypes(disabled: ScannerSettings.decode(disabledStorage))
@@ -27,7 +31,7 @@ struct ScanView: View {
 
     /// The torch only helps when the live scanner is on screen.
     private var canUseTorch: Bool {
-        Torch.isAvailable && cameraAccess == .authorized && DataScannerViewController.isSupported
+        Torch.isAvailable && cameraAccess == .authorized && DataScannerViewController.isSupported && !isCameraUnavailable
     }
 
     var body: some View {
@@ -54,10 +58,14 @@ struct ScanView: View {
                         .presentationDragIndicator(.visible)
                 }
                 .sensoryFeedback(.success, trigger: result?.id) { _, new in new != nil }
-                .sensoryFeedback(.selection, trigger: isTorchOn)
+                .sensoryFeedback(.selection, trigger: torch.isOn)
                 // Pausing the scanner for a result can switch the torch off; restore it on resume.
                 .onChange(of: result == nil) { _, resumed in
-                    if resumed, isTorchOn { Task { await setTorch(on: true) } }
+                    if resumed, torch.isOn { Task { await torch.set(on: true) } }
+                }
+                // The system turns the torch off in the background; show what's really lit on return.
+                .onChange(of: scenePhase) { _, phase in
+                    if phase == .active { Task { await torch.refresh() } }
                 }
                 .task {
                     // Don't ask for the camera on devices that can't scan anyway.
@@ -69,24 +77,28 @@ struct ScanView: View {
                 .onAppear { isVisible = true }
                 .onDisappear {
                     isVisible = false
-                    if isTorchOn { Task { await setTorch(on: false) } }
+                    if torch.isOn || torch.isSwitching { Task { await torch.set(on: false) } }
                 }
         }
     }
 
     /// Clearly shows the torch state: a filled yellow button while it's on.
+    ///
+    /// The two branches are deliberate: SwiftUI can only change a button's style by
+    /// returning a different view. The symbol transition keeps the swap smooth.
     @ViewBuilder
     private var torchButton: some View {
         let button = Button {
-            Task { await setTorch(on: !isTorchOn) }
+            Task { await torch.toggle() }
         } label: {
-            Label("Torch", systemImage: isTorchOn ? "flashlight.on.fill" : "flashlight.off.fill")
+            Label("Torch", systemImage: torch.isOn ? "flashlight.on.fill" : "flashlight.off.fill")
+                .contentTransition(.symbolEffect(.replace))
         }
-        .disabled(isSwitchingTorch)
-        .accessibilityValue(isTorchOn ? Text("On") : Text("Off"))
-        .accessibilityHint(isTorchOn ? Text("Turns the torch off") : Text("Turns the torch on"))
+        .disabled(torch.isSwitching)
+        .accessibilityValue(torch.isOn ? Text("On") : Text("Off"))
+        .accessibilityHint(torch.isOn ? Text("Turns the torch off") : Text("Turns the torch on"))
 
-        if isTorchOn {
+        if torch.isOn {
             button
                 .buttonStyle(.glassProminent)
                 .tint(.yellow)
@@ -94,13 +106,6 @@ struct ScanView: View {
         } else {
             button
         }
-    }
-
-    private func setTorch(on: Bool) async {
-        guard !isSwitchingTorch else { return }
-        isSwitchingTorch = true
-        isTorchOn = await Torch.set(on: on)
-        isSwitchingTorch = false
     }
 
     @ViewBuilder
@@ -113,6 +118,13 @@ struct ScanView: View {
             )
         } else if cameraAccess == .notDetermined {
             ProgressView()
+        } else if cameraAccess == .restricted {
+            // Screen Time or device management blocks the camera; Settings can't fix it.
+            ContentUnavailableView(
+                "Camera access is restricted",
+                systemImage: "camera",
+                description: Text("Screen Time or a device management profile blocks the camera, so this app can't scan.")
+            )
         } else if cameraAccess != .authorized {
             ContentUnavailableView {
                 Label("Camera access needed", systemImage: "camera")
@@ -121,7 +133,7 @@ struct ScanView: View {
             } actions: {
                 Button("Open Settings") {
                     if let url = URL(string: UIApplication.openSettingsURLString) {
-                        UIApplication.shared.open(url)
+                        openURL(url)
                     }
                 }
             }
@@ -133,15 +145,39 @@ struct ScanView: View {
             } actions: {
                 Button("Choose types") { showSettings = true }
             }
-        } else {
-            CodeScannerView(codeTypes: enabledCodeTypes, isScanning: isVisible && result == nil && !showSettings) { scanned in
-                if result == nil { result = scanned }
+        } else if isCameraUnavailable {
+            ContentUnavailableView {
+                Label("Camera unavailable", systemImage: "video.slash")
+            } description: {
+                Text("The camera couldn't start. Close other apps that use the camera, then try again.")
+            } actions: {
+                Button("Try again") {
+                    isCameraUnavailable = false
+                    scannerGeneration += 1
+                }
             }
-            // Recreate the scanner when the set of enabled types changes.
-            .id(enabledCodeTypes)
+        } else {
+            CodeScannerView(
+                codeTypes: enabledCodeTypes,
+                isScanning: isVisible && result == nil && !showSettings,
+                onScan: { scanned in
+                    if result == nil { result = scanned }
+                },
+                onUnavailable: { isCameraUnavailable = true }
+            )
+            // Recreate the scanner when the set of enabled types changes, or on "Try again".
+            .id(ScannerIdentity(codeTypes: enabledCodeTypes, generation: scannerGeneration))
+            // The camera preview fills the screen; the only controls on it are the
+            // scanner's own highlights, and the toolbar stays in the safe area.
             .ignoresSafeArea()
         }
     }
+}
+
+/// Identity of the live scanner: a new value builds a fresh `DataScannerViewController`.
+private struct ScannerIdentity: Hashable {
+    var codeTypes: [CodeType]
+    var generation: Int
 }
 
 #Preview {

@@ -34,8 +34,13 @@ struct RootView: View {
         // A neutral, high-contrast selected tab: the bar floats over the live camera,
         // where a coloured tint is hard to read. Tab content keeps the accent colour.
         .tint(.primary)
-        // Prepare Core Image in the background so the Create tab never stalls on first use.
-        .task { await BarcodeGenerator.warmUp() }
+        // Prepare Core Image and the scanner's device checks in the background,
+        // so neither tab stalls on first use.
+        .task {
+            async let generator: Void = BarcodeGenerator.warmUp()
+            async let scanner: Void = ScannerSettings.warmUp()
+            _ = await (generator, scanner)
+        }
     }
 }
 
