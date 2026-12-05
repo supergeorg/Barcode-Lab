@@ -6,6 +6,8 @@
 //
 
 import AVFoundation
+import Observation
+import os
 
 /// Small wrapper around the back camera's torch.
 ///
@@ -14,6 +16,7 @@ import AVFoundation
 /// queue instead of the main thread.
 nonisolated enum Torch {
     private static let queue = DispatchQueue(label: "Barcode-Scanner.torch", qos: .userInitiated)
+    private static let logger = Logger(subsystem: "Barcode-Scanner", category: "Torch")
 
     /// The back camera the scanner is most likely running on. Multi-camera phones
     /// expose a virtual device; configuring that one avoids fighting the session
@@ -38,6 +41,16 @@ nonisolated enum Torch {
         }
     }
 
+    /// Reads whether the torch is lit right now. The system switches it off on its
+    /// own, for example when the app goes to the background.
+    static func isOn() async -> Bool {
+        await withCheckedContinuation { continuation in
+            queue.async {
+                continuation.resume(returning: backCamera()?.torchMode == .on)
+            }
+        }
+    }
+
     private static func apply(on: Bool) -> Bool {
         guard let device = backCamera(), device.hasTorch else { return false }
         // The torch is unavailable while the device overheats or the camera isn't running.
@@ -51,8 +64,48 @@ nonisolated enum Torch {
                 device.torchMode = .off
             }
         } catch {
-            print("Unable to change torch: \(error)")
+            logger.error("Unable to change torch: \(error.localizedDescription, privacy: .public)")
         }
         return device.torchMode == .on
+    }
+}
+
+/// The torch state the Scan tab shows, kept in step with the hardware.
+///
+/// Requests are never dropped: if one arrives while a switch is still running,
+/// the latest wish is applied as soon as that switch finishes. That way turning
+/// the torch off when leaving the tab always wins, even mid-toggle.
+@Observable
+final class TorchController {
+    /// Mirrors the hardware: only set from what `Torch` reports back.
+    private(set) var isOn = false
+    private(set) var isSwitching = false
+    /// The most recent state anyone asked for.
+    private var wanted = false
+
+    func set(on: Bool) async {
+        wanted = on
+        // A switch is already running; it picks up `wanted` when it finishes.
+        guard !isSwitching else { return }
+        isSwitching = true
+        var target: Bool
+        repeat {
+            target = wanted
+            isOn = await Torch.set(on: target)
+        } while target != wanted
+        isSwitching = false
+    }
+
+    func toggle() async {
+        await set(on: !isOn)
+    }
+
+    /// Re-reads the hardware, for when the system may have changed it behind our back.
+    func refresh() async {
+        guard !isSwitching else { return }
+        let actual = await Torch.isOn()
+        guard !isSwitching else { return }
+        isOn = actual
+        wanted = actual
     }
 }

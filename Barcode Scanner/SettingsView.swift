@@ -24,10 +24,17 @@ struct SettingsView: View {
             }
 
             ForEach(CodeType.Category.allCases) { category in
-                Section(category.title) {
+                Section {
                     ForEach(category.codeTypes) { codeType in
                         Toggle(codeType.name, isOn: binding(for: codeType))
-                            .disabled(!ScannerSettings.supportedSymbologies.contains(codeType.symbology))
+                            .disabled(!isSupported(codeType))
+                    }
+                } header: {
+                    Text(category.title)
+                } footer: {
+                    // Explain greyed-out rows instead of leaving them unexplained.
+                    if !category.codeTypes.allSatisfy(isSupported) {
+                        Text("Greyed-out types can't be read on this device.")
                     }
                 }
             }
@@ -40,6 +47,10 @@ struct SettingsView: View {
                 Button(role: .close) { dismiss() }
             }
         }
+    }
+
+    private func isSupported(_ codeType: CodeType) -> Bool {
+        ScannerSettings.supportedSymbologies.contains(codeType.symbology)
     }
 
     private func binding(for codeType: CodeType) -> Binding<Bool> {

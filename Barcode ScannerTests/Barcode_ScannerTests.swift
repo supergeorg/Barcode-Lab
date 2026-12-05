@@ -71,12 +71,15 @@ struct BarcodeGeneratorTests {
         #expect(image.size.width >= 512)
     }
 
-    @Test(arguments: [
-        (GeneratorType.qr, "https://example.com/über?x=1"),
-        (GeneratorType.aztec, "Aztec round trip 2026"),
-        (GeneratorType.pdf417, "PDF417 round trip 1234567890"),
-        (GeneratorType.code128, "CODE-128 abc 42"),
-    ])
+    @Test(
+        .enabled(if: !TestEnvironment.isSimulator, "Vision can't detect barcodes in the Simulator"),
+        arguments: [
+            (GeneratorType.qr, "https://example.com/über?x=1"),
+            (GeneratorType.aztec, "Aztec round trip 2026"),
+            (GeneratorType.pdf417, "PDF417 round trip 1234567890"),
+            (GeneratorType.code128, "CODE-128 abc 42"),
+        ]
+    )
     func generatedCodeScansBack(type: GeneratorType, text: String) throws {
         let image = try BarcodeGenerator.image(for: BarcodeRequest(type: type, text: text))
         let observation = try #require(try detect(in: image, symbology: type.codeType.symbology))
@@ -86,7 +89,8 @@ struct BarcodeGeneratorTests {
         #expect(result.codeType == type.codeType)
     }
 
-    @Test func scannedQRReportsStructure() throws {
+    @Test(.enabled(if: !TestEnvironment.isSimulator, "Vision can't detect barcodes in the Simulator"))
+    func scannedQRReportsStructure() throws {
         let image = try BarcodeGenerator.image(for: BarcodeRequest(type: .qr, text: "structure", qrCorrection: .high))
         let observation = try #require(try detect(in: image, symbology: .qr))
 
@@ -102,5 +106,81 @@ struct BarcodeGeneratorTests {
         request.symbologies = [symbology]
         try VNImageRequestHandler(cgImage: cgImage).perform([request])
         return request.results?.first
+    }
+}
+
+@MainActor
+struct ScanResultTests {
+    @Test func hexDumpWrapsEvery16Bytes() {
+        let data = Data((0..<20).map { UInt8($0) })
+        #expect(
+            ScanResult.hexDump(of: data)
+                == "00 01 02 03 04 05 06 07 08 09 0A 0B 0C 0D 0E 0F\n10 11 12 13"
+        )
+    }
+
+    @Test func hexDumpOfNothingIsNil() {
+        #expect(ScanResult.hexDump(of: Data()) == nil)
+    }
+
+    @Test func unknownDescriptorHasNoStructure() {
+        #expect(ScanResult.structure(of: nil).isEmpty)
+    }
+}
+
+@MainActor
+struct CodeCreatorTests {
+    @Test func emptyTextShowsNothingAndNoSpinner() async {
+        let creator = CodeCreator()
+        await creator.render()
+        #expect(creator.image == nil)
+        #expect(creator.error == .empty)
+        #expect(!creator.isRendering)
+    }
+
+    @Test func textRendersAnImage() async {
+        let creator = CodeCreator()
+        creator.request.text = "hello"
+        await creator.render()
+        #expect(creator.image != nil)
+        #expect(creator.png != nil)
+        #expect(creator.error == nil)
+        #expect(!creator.isRendering)
+    }
+
+    /// Clearing the text while a render is in flight must not leave the spinner up.
+    @Test func clearingDuringRenderClearsSpinner() async {
+        let creator = CodeCreator()
+        creator.request.text = String(repeating: "slow render ", count: 100)
+        let inFlight = Task { await creator.render() }
+        await Task.yield()
+        creator.request.text = ""
+        inFlight.cancel()
+        await creator.render()
+        await inFlight.value
+        #expect(creator.image == nil)
+        #expect(creator.error == .empty)
+        #expect(!creator.isRendering)
+    }
+
+    @Test func renderErrorsAreShown() async {
+        let creator = CodeCreator()
+        creator.request.type = .code128
+        creator.request.text = "Grüße"
+        await creator.render()
+        #expect(creator.image == nil)
+        #expect(creator.error == .unsupportedCharacters)
+        #expect(!creator.isRendering)
+    }
+}
+
+/// Where the tests run, for skipping the ones that need real hardware.
+nonisolated enum TestEnvironment {
+    static var isSimulator: Bool {
+        #if targetEnvironment(simulator)
+            return true
+        #else
+            return false
+        #endif
     }
 }

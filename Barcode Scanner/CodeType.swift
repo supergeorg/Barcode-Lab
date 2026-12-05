@@ -12,7 +12,7 @@ import Vision
 ///
 /// The raw value is the stable key used for persisting the user's selection,
 /// so it must not change once shipped.
-enum CodeType: String, CaseIterable, Identifiable, Hashable, Sendable {
+nonisolated enum CodeType: String, CaseIterable, Identifiable, Hashable, Sendable {
     case aztec
     case codabar
     case code39
@@ -115,7 +115,7 @@ enum CodeType: String, CaseIterable, Identifiable, Hashable, Sendable {
         self = match
     }
 
-    enum Category: String, CaseIterable, Identifiable, Sendable {
+    nonisolated enum Category: String, CaseIterable, Identifiable, Sendable {
         case retail
         case code39Family
         case twoDimensional
@@ -142,7 +142,7 @@ enum CodeType: String, CaseIterable, Identifiable, Hashable, Sendable {
 ///
 /// Only the *disabled* types are stored, so any symbology added in a future
 /// version is enabled by default.
-enum ScannerSettings {
+nonisolated enum ScannerSettings {
     static let disabledCodeTypesKey = "disabledCodeTypes"
 
     static func decode(_ stored: String) -> Set<CodeType> {
@@ -163,4 +163,12 @@ enum ScannerSettings {
         let request = VNDetectBarcodesRequest()
         return Set((try? request.supportedSymbologies()) ?? CodeType.allCases.map(\.symbology))
     }()
+
+    /// Looks up the device's capabilities in the background, so the Scan tab's
+    /// first appearance doesn't wait on Vision or AVFoundation.
+    @concurrent
+    static func warmUp() async {
+        _ = supportedSymbologies
+        _ = Torch.isAvailable
+    }
 }

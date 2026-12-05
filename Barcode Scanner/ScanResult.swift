@@ -33,9 +33,12 @@ struct ScanResult: Identifiable, Sendable {
     var typeName: String { codeType?.name ?? symbology.rawValue }
 
     /// The payload bytes formatted as hex, 16 bytes per line.
-    var hexDump: String? {
-        guard let payloadData, !payloadData.isEmpty else { return nil }
-        let bytes = Array(payloadData)
+    var hexDump: String? { payloadData.flatMap(Self.hexDump(of:)) }
+
+    /// Formats bytes as uppercase hex pairs, 16 per line, or nil when there are none.
+    static func hexDump(of data: Data) -> String? {
+        guard !data.isEmpty else { return nil }
+        let bytes = Array(data)
         return stride(from: 0, to: bytes.count, by: 16).map { start in
             bytes[start..<min(start + 16, bytes.count)].map { String(format: "%02X", $0) }.joined(separator: " ")
         }.joined(separator: "\n")
@@ -57,35 +60,40 @@ struct ScanResult: Identifiable, Sendable {
         switch descriptor {
         case let qr as CIQRCodeDescriptor:
             return [
-                Detail(label: String(localized: "Version"), value: "\(qr.symbolVersion)"),
-                Detail(label: String(localized: "Size in modules"), value: "\(17 + 4 * qr.symbolVersion) × \(17 + 4 * qr.symbolVersion)"),
+                Detail(label: String(localized: "Version"), value: qr.symbolVersion.formatted()),
+                Detail(label: String(localized: "Size in modules"), value: moduleSize(rows: 17 + 4 * qr.symbolVersion, columns: 17 + 4 * qr.symbolVersion)),
                 Detail(label: String(localized: "Error correction"), value: describe(qr.errorCorrectionLevel)),
-                Detail(label: String(localized: "Mask pattern"), value: "\(qr.maskPattern)"),
-                Detail(label: String(localized: "Encoded bytes"), value: "\(qr.errorCorrectedPayload.count)"),
+                Detail(label: String(localized: "Mask pattern"), value: qr.maskPattern.formatted()),
+                Detail(label: String(localized: "Encoded bytes"), value: qr.errorCorrectedPayload.count.formatted()),
             ]
         case let aztec as CIAztecCodeDescriptor:
             return [
                 Detail(label: String(localized: "Format"), value: aztec.isCompact ? String(localized: "Compact") : String(localized: "Full-range")),
-                Detail(label: String(localized: "Layers"), value: "\(aztec.layerCount)"),
-                Detail(label: String(localized: "Data codewords"), value: "\(aztec.dataCodewordCount)"),
-                Detail(label: String(localized: "Encoded bytes"), value: "\(aztec.errorCorrectedPayload.count)"),
+                Detail(label: String(localized: "Layers"), value: aztec.layerCount.formatted()),
+                Detail(label: String(localized: "Data codewords"), value: aztec.dataCodewordCount.formatted()),
+                Detail(label: String(localized: "Encoded bytes"), value: aztec.errorCorrectedPayload.count.formatted()),
             ]
         case let pdf as CIPDF417CodeDescriptor:
             return [
                 Detail(label: String(localized: "Format"), value: pdf.isCompact ? String(localized: "Compact (truncated)") : String(localized: "Standard")),
-                Detail(label: String(localized: "Rows"), value: "\(pdf.rowCount)"),
-                Detail(label: String(localized: "Data columns"), value: "\(pdf.columnCount)"),
-                Detail(label: String(localized: "Encoded bytes"), value: "\(pdf.errorCorrectedPayload.count)"),
+                Detail(label: String(localized: "Rows"), value: pdf.rowCount.formatted()),
+                Detail(label: String(localized: "Data columns"), value: pdf.columnCount.formatted()),
+                Detail(label: String(localized: "Encoded bytes"), value: pdf.errorCorrectedPayload.count.formatted()),
             ]
         case let matrix as CIDataMatrixCodeDescriptor:
             return [
-                Detail(label: String(localized: "Size in modules"), value: "\(matrix.rowCount) × \(matrix.columnCount)"),
+                Detail(label: String(localized: "Size in modules"), value: moduleSize(rows: matrix.rowCount, columns: matrix.columnCount)),
                 Detail(label: String(localized: "Error correction"), value: describe(matrix.eccVersion)),
-                Detail(label: String(localized: "Encoded bytes"), value: "\(matrix.errorCorrectedPayload.count)"),
+                Detail(label: String(localized: "Encoded bytes"), value: matrix.errorCorrectedPayload.count.formatted()),
             ]
         default:
             return []
         }
+    }
+
+    /// A symbol size such as "25 × 25", with each number in the user's format.
+    private static func moduleSize(rows: Int, columns: Int) -> String {
+        "\(rows.formatted()) × \(columns.formatted())"
     }
 
     private static func describe(_ level: CIQRCodeDescriptor.ErrorCorrectionLevel) -> String {

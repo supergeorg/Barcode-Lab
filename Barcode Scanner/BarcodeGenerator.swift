@@ -89,6 +89,8 @@ nonisolated enum BarcodeGenerationError: LocalizedError, Equatable {
     case unsupportedCharacters
     case tooLong
     case renderFailed
+    /// A newer request replaced this one. Never shown to the user.
+    case cancelled
 
     var errorDescription: String? {
         switch self {
@@ -96,6 +98,7 @@ nonisolated enum BarcodeGenerationError: LocalizedError, Equatable {
         case .unsupportedCharacters: String(localized: "Code 128 only supports ASCII characters. Remove accents, emoji and other special characters.")
         case .tooLong: String(localized: "This text is too long for the selected code type and settings.")
         case .renderFailed: String(localized: "The code could not be drawn.")
+        case .cancelled: nil
         }
     }
 }
@@ -111,9 +114,14 @@ nonisolated struct RenderedBarcode: Sendable {
 /// set up the Metal-backed `CIContext`, which can take a noticeable moment.
 nonisolated enum BarcodeGenerator {
     /// Renders and PNG-encodes the code on a background thread.
+    ///
+    /// Stops early with `.cancelled` when the calling task is cancelled, so a
+    /// request that was superseded by more typing doesn't also pay for PNG encoding.
     @concurrent
     static func render(_ request: BarcodeRequest, targetWidth: CGFloat = 1024) async throws(BarcodeGenerationError) -> RenderedBarcode {
+        guard !Task.isCancelled else { throw .cancelled }
         let image = try image(for: request, targetWidth: targetWidth)
+        guard !Task.isCancelled else { throw .cancelled }
         guard let png = image.pngData() else { throw .renderFailed }
         return RenderedBarcode(image: image, png: png)
     }
