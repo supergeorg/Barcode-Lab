@@ -16,6 +16,8 @@ struct ScanView: View {
     @Environment(\.openURL) private var openURL
     @State private var result: ScanResult?
     @State private var showSettings = false
+    /// Lets the Barcode types sheet grow out of its toolbar button and shrink back into it.
+    @Namespace private var settingsTransition
     @State private var torch = TorchController()
     /// False while another tab is showing, so the camera isn't left running off-screen.
     @State private var isVisible = false
@@ -42,6 +44,7 @@ struct ScanView: View {
                 .toolbar {
                     ToolbarItem(placement: .topBarLeading) {
                         Button("Barcode types", systemImage: "slider.horizontal.3") { showSettings = true }
+                            .matchedTransitionSource(id: "settings", in: settingsTransition)
                     }
                     if canUseTorch {
                         ToolbarItem(placement: .topBarTrailing) {
@@ -51,6 +54,7 @@ struct ScanView: View {
                 }
                 .sheet(isPresented: $showSettings) {
                     NavigationStack { SettingsView() }
+                        .navigationTransition(.zoom(sourceID: "settings", in: settingsTransition))
                 }
                 .sheet(item: $result) { result in
                     NavigationStack { ScanDetailView(result: result) }
