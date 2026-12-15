@@ -12,7 +12,6 @@ The app icon concepts, each an Icon Composer document (`<Name>.icon`: `icon.json
 | CodeSet | CodeFan with a real QR code (21 x 21 modules) and a PDF417 card, so all three codes are ones the app creates | Barcode label, PDF417 card, QR card |
 | CodeFanLab | CodeFan with every code encoding the app name, "Barcode Lab" | Code 128 label, PDF417 card, QR card |
 | CodeTrio | CodeStack with an Aztec card too, in a softer periwinkle-to-violet blend | Label, Aztec Card, QR Card |
-| LabFlask | For the name "Barcode Lab": a lab flask whose liquid is a barcode, with bubbles rising, on a mint-to-teal gradient. No lettering, since iOS shows the name under the icon | Bubbles, Liquid (bars, liquid), Flask |
 
 Following Apple's Liquid Glass icon guidance, the layers are solid single-colour shapes. Colour lives in the layer fills (with dark-appearance specialisations) and the glass effects (specular, shadow, translucency, blur) are group settings, so nothing is baked into the artwork. Tinted and clear appearances are derived by the system.
 
