@@ -678,6 +678,73 @@ def code_set():
     return doc, svgs
 
 
+# --- 8. Lab flask ("Barcode Lab") ---------------------------------------------
+
+
+def lab_flask():
+    # An Erlenmeyer flask whose liquid is a barcode, with bubbles rising: the
+    # app as a lab for codes. No lettering: iOS shows the name under the icon.
+    neck_l, neck_r, lip_top, shoulder = 448, 576, 186, 420
+    base_l, base_r, base_y, foot = 262, 762, 760, 806
+    flask = (f"M{neck_l},{lip_top + 40} V{shoulder} L{base_l},{base_y} "
+             f"Q{base_l - 20},{foot} {base_l + 44},{foot} H{base_r - 44} "
+             f"Q{base_r + 20},{foot} {base_r},{base_y} L{neck_r},{shoulder} V{lip_top + 40} Z")
+    lip = rrect(neck_l - 30, lip_top, neck_r + 30, lip_top + 52, 26)
+
+    # Liquid: the lower part of the flask, inset from the glass.
+    inset, surface = 34, 548
+    slope = (base_l - neck_l) / (base_y - shoulder)  # x change per y on the left wall
+
+    def inner_left(y):
+        return neck_l + slope * (y - shoulder) + inset
+
+    il_s, il_b = inner_left(surface), inner_left(base_y - 6)
+    ir_s, ir_b = 2 * C - il_s, 2 * C - il_b
+    bottom = foot - inset + 6
+    liquid = (f"M{il_s:g},{surface} H{ir_s:g} L{ir_b:g},{base_y - 6} "
+              f"Q{ir_b + 12:g},{bottom} {ir_b - 40:g},{bottom} H{il_b + 40:g} "
+              f"Q{il_b - 12:g},{bottom} {il_b:g},{base_y - 6} Z")
+
+    # Bars: a mirror-symmetric barcode that fits inside the liquid at its top edge.
+    y_top, y_bot = surface + 64, bottom - 30
+    room = 2 * (C - inner_left(y_top)) - 2 * 22
+    half = [10, 20, 10, 30, 10, 20]
+    widths = list(reversed(half)) + [30] + half
+    unit = room / (sum(widths) + 12 * (len(widths) - 1))
+    bars = [barcode(C, y_top, y_bot, widths, 12, 5, unit=unit)]
+
+    bubbles = "\n".join([
+        '<circle cx="490" cy="500" r="24"/>',
+        '<circle cx="550" cy="440" r="16"/>',
+        '<circle cx="516" cy="352" r="11"/>',
+    ])
+
+    svgs = {
+        "Bubbles": svg_doc(bubbles),
+        "Bars": svg_doc("\n".join(bars)),
+        "Liquid": svg_doc(f'<path d="{liquid}"/>'),
+        "Flask": svg_doc(f'<path d="{flask}"/>\n{lip}'),
+    }
+    ink, ink_dark = ("#0E4F5C", 1.0), ("#7FE8D2", 1.0)
+    doc = document(
+        [
+            {"value": fan_gradient("#7FE3C9", "#2C8FB0")},
+            {"appearance": "dark", "value": fan_gradient("#1D2E30", "#081112")},
+        ],
+        [
+            group("Bubbles", [layer("Bubbles", (WHITE, 0.9), ("#7FE8D2", 0.9))],
+                  shadow="layer-color", shadow_opacity=0.3, translucency=0.3),
+            group("Liquid", [
+                layer("Bars", ink, ink_dark),
+                layer("Liquid", (WHITE, 1.0), ("#2B4446", 1.0)),
+            ], shadow="neutral", shadow_opacity=0.35),
+            group("Flask", [layer("Flask", (WHITE, 0.45), (WHITE, 0.16))],
+                  shadow="neutral", shadow_opacity=0.45, translucency=0.5, blur=0.6),
+        ],
+    )
+    return doc, svgs
+
+
 CONCEPTS = {
     "Magnifier": magnifier,
     "Viewfinder": viewfinder,
@@ -686,6 +753,7 @@ CONCEPTS = {
     "CodeTrio": code_trio,
     "CodeFan": code_fan,
     "CodeSet": code_set,
+    "LabFlask": lab_flask,
 }
 
 
