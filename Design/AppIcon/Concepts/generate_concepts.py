@@ -403,7 +403,7 @@ def code_trio():
 
 # A real version 1 QR code (error correction L) for "Barcode Scanner", made with
 # Core Image's CIQRCodeGenerator, the generator the app uses. Quiet zone removed.
-QR_MODULES = [
+FAN_QR = [
     "111111100010101111111",
     "100000101110101000001",
     "101110100010001011101",
@@ -435,22 +435,22 @@ def fan_gradient(top_left, bottom_right):
     }
 
 
-def square(x, y, s):
+def fan_square(x, y, s):
     """A square subpath, so neighbouring modules union into one shape without seams."""
     return f"M{x:g},{y:g} h{s:g} v{s:g} h{-s:g} Z"
 
 
-def qr_modules(x0, y0, size):
+def fan_qr(x0, y0, size):
     """The QR matrix as one path, size pt wide, top-left at (x0, y0)."""
-    n = len(QR_MODULES)
+    n = len(FAN_QR)
     m = size / n
     bleed = 0.4  # overlap so the union has no hairline gaps
-    parts = [square(x0 + c * m - bleed / 2, y0 + r * m - bleed / 2, m + bleed)
-             for r, row in enumerate(QR_MODULES) for c, bit in enumerate(row) if bit == "1"]
+    parts = [fan_square(x0 + c * m - bleed / 2, y0 + r * m - bleed / 2, m + bleed)
+             for r, row in enumerate(FAN_QR) for c, bit in enumerate(row) if bit == "1"]
     return f'<path d="{" ".join(parts)}"/>'
 
 
-def pdf417(x0, y0, x1, y1, rows=5, row_gap=7):
+def fan_pdf417(x0, y0, x1, y1, rows=5, row_gap=7):
     """A PDF417 symbol: start and stop patterns full height, stacked rows of codewords."""
     start = [8, 1, 1, 1, 1, 1, 1, 3]  # bar, space, bar, ... in modules (real pattern)
     stop = [7, 1, 1, 3, 1, 1, 1, 2, 1]
@@ -502,12 +502,12 @@ def code_fan():
     q_t = f"rotate(-11 {qcx} {qcy})"
     qx0, qy0 = qcx - qs / 2, qcy - qs / 2
     qpad = 42
-    qr = qr_modules(qx0 + qpad, qy0 + qpad, qs - 2 * qpad)
+    qr = fan_qr(qx0 + qpad, qy0 + qpad, qs - 2 * qpad)
 
     pcx, pcy, pw, ph = 656, 432, 366, 270
     p_t = f"rotate(11 {pcx} {pcy})"
     px0, py0 = pcx - pw / 2, pcy - ph / 2
-    pdf = pdf417(px0 + 38, py0 + 42, px0 + pw - 38, py0 + ph - 42, rows=4, row_gap=9)
+    pdf = fan_pdf417(px0 + 38, py0 + 42, px0 + pw - 38, py0 + ph - 42, rows=4, row_gap=9)
 
     fx0, fy0, fx1, fy1 = 302, 566, 722, 820
     widths = [18, 9, 27, 9, 18, 27, 9, 18, 9, 27, 18, 9, 18]
@@ -542,6 +542,143 @@ def code_fan():
     )
     return doc, svgs
 
+# --- 7. Code set (QR, PDF417 and a barcode) ---------------------------------
+
+# A real version 1 QR code (21 x 21 modules, error correction L) for "SCAN",
+# so the card reads as a genuine QR code rather than a QR-like doodle.
+QR_SCAN = [
+    "#######..#.##.#######",
+    "#.....#..###..#.....#",
+    "#.###.#.##.##.#.###.#",
+    "#.###.#..#.#..#.###.#",
+    "#.###.#...#.#.#.###.#",
+    "#.....#.....#.#.....#",
+    "#######.#.#.#.#######",
+    "........##.##........",
+    "###.########.##...#..",
+    "######..#.....#..#.#.",
+    "#.#...##.#..#...##...",
+    "#..###.####...#..##.#",
+    "#....##.#.#.#.#.##.#.",
+    "........#.##.#.#.#.#.",
+    "#######.####.###...##",
+    "#.....#.#..###.###.##",
+    "#.###.#.#.##.###..#.#",
+    "#.###.#...#...#...##.",
+    "#.###.#.#.#.#...#...#",
+    "#.....#.##....#...###",
+    "#######.##..#.#.#.#.#",
+]
+
+
+def qr_modules(x0, y0, size, matrix=QR_SCAN):
+    """Draws a QR matrix: finder patterns as rings, data as merged runs."""
+    n = len(matrix)
+    m = size / n
+    out = []
+    finders = [(0, 0), (0, n - 7), (n - 7, 0)]
+    for r, c in finders:
+        fx, fy = x0 + c * m, y0 + r * m
+        outer = rrect_path(fx, fy, fx + 7 * m, fy + 7 * m, m * 1.2)
+        hole = rrect_path(fx + m, fy + m, fx + 6 * m, fy + 6 * m, m * 0.5, cw=False)
+        out.append(f'<path fill-rule="evenodd" d="{outer} {hole}"/>')
+        out.append(rrect(fx + 2 * m, fy + 2 * m, fx + 5 * m, fy + 5 * m, m * 0.6))
+
+    def in_finder(r, c):
+        return any(fr <= r < fr + 8 and fc - 1 <= c < fc + 8 for fr, fc in finders) or \
+            any(fr - 1 <= r < fr + 8 and fc <= c < fc + 8 for fr, fc in finders)
+
+    for r, row in enumerate(matrix):
+        c = 0
+        while c < n:
+            if row[c] == "#" and not in_finder(r, c):
+                start = c
+                while c < n and row[c] == "#" and not in_finder(r, c):
+                    c += 1
+                out.append(rrect(x0 + start * m, y0 + r * m, x0 + c * m, y0 + (r + 1) * m, m * 0.3))
+            else:
+                c += 1
+    return "\n".join(out)
+
+
+def pdf417(x0, y0, x1, y1, rows=7):
+    """A stylised PDF417 symbol: start and stop columns that run through
+    every row, with varied data bars in between."""
+    unit = (x1 - x0) / 64
+    row_gap = unit * 0.9
+    row_h = ((y1 - y0) - row_gap * (rows - 1)) / rows
+    start = [8, 1, 1, 1, 1, 1, 1, 3]       # PDF417 start pattern (bar, space, ...)
+    stop = [7, 1, 1, 3, 1, 1, 1, 2, 1]     # PDF417 stop pattern
+    seed = 7
+    out = []
+    for r in range(rows):
+        y = y0 + r * (row_h + row_gap)
+        # Data: alternating bars and spaces, widths 1-4 units, filling the middle.
+        data = []
+        total = 64 - sum(start) - sum(stop) - 2
+        while total > 0:
+            seed = (seed * 1103515245 + 12345) % 2 ** 31
+            w = min(1 + seed % 4, total)
+            data.append(w)
+            total -= w
+        if len(data) % 2:  # an even count keeps the stop pattern starting on a bar
+            data.append(0)
+        pattern = start + [1] + data + [1] + stop
+        x, bar = x0, True
+        for w in pattern:
+            if bar and w:
+                out.append(rrect(x, y, x + w * unit, y + row_h, min(unit * 0.35, row_h / 2)))
+            x += w * unit
+            bar = not bar
+    return "\n".join(out)
+
+
+def code_set():
+    # Back left: QR card. Back right: PDF417 card. Front: Code 128 label.
+    cs = 300
+    qcx, qcy, pcx, pcy = 360, 400, 664, 400
+    q_t, p_t = f"rotate(-10 {qcx} {qcy})", f"rotate(10 {pcx} {pcy})"
+    qx0, qy0 = qcx - cs / 2, qcy - cs / 2
+    px0, py0 = pcx - cs / 2, pcy - cs / 2
+    pad = 40
+
+    qr = qr_modules(qx0 + pad, qy0 + pad, cs - 2 * pad)
+    pdf = pdf417(px0 + pad - 8, py0 + pad + 18, px0 + cs - pad + 8, py0 + cs - pad - 18, rows=5)
+
+    fx0, fy0, fx1, fy1 = 292, 548, 732, 812
+    widths = [18, 9, 27, 9, 18, 27, 9, 18, 9, 27, 18, 9, 18]
+    bars = barcode(C, fy0 + 56, fy1 - 56, widths, 11, 5)
+
+    svgs = {
+        "Bars": svg_doc(bars), "Label": svg_doc(rrect(fx0, fy0, fx1, fy1, 60)),
+        "PDF417": svg_doc(pdf, p_t), "PDF417Card": svg_doc(rrect(px0, py0, px0 + cs, py0 + cs, 62), p_t),
+        "QR": svg_doc(qr, q_t), "QRCard": svg_doc(rrect(qx0, qy0, qx0 + cs, qy0 + cs, 62), q_t),
+    }
+    ink, ink_dark = ("#1F2F6B", 1.0), ("#AFC4FF", 1.0)
+    card_dark = "#323849"
+    doc = document(
+        [
+            {"value": fan_gradient("#8CC8FF", "#6B63F2")},
+            {"appearance": "dark", "value": fan_gradient("#232838", "#0B0C14")},
+        ],
+        [
+            group("Barcode label", [
+                layer("Bars", ink, ink_dark),
+                layer("Label", (WHITE, 1.0), (card_dark, 1.0)),
+            ], shadow="neutral", shadow_opacity=0.5),
+            group("PDF417 card", [
+                layer("PDF417", ink, ink_dark),
+                layer("PDF417Card", (WHITE, 0.8), (card_dark, 0.85)),
+            ], shadow="neutral", shadow_opacity=0.4, translucency=0.2, blur=0.4),
+            group("QR card", [
+                layer("QR", ink, ink_dark),
+                layer("QRCard", (WHITE, 0.8), (card_dark, 0.85)),
+            ], shadow="neutral", shadow_opacity=0.3, translucency=0.2, blur=0.4),
+        ],
+    )
+    return doc, svgs
+
+
 CONCEPTS = {
     "Magnifier": magnifier,
     "Viewfinder": viewfinder,
@@ -549,6 +686,7 @@ CONCEPTS = {
     "PriceTag": price_tag,
     "CodeTrio": code_trio,
     "CodeFan": code_fan,
+    "CodeSet": code_set,
 }
 
 
