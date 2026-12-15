@@ -23,6 +23,7 @@ Usage: python3 generate_concepts.py <output-dir> [--app-icon <AppIcon.icon path>
 import json
 import math
 import os
+import re
 import shutil
 import sys
 
@@ -401,31 +402,50 @@ def code_trio():
 
 # --- 6. Code fan (QR, PDF417 and Code 128) -----------------------------------
 
-# A real version 1 QR code (error correction L) for "Barcode Scanner", made with
-# Core Image's CIQRCodeGenerator, the generator the app uses. Quiet zone removed.
+# Real codes, so every card scans as what it shows. Generated once with the
+# qrcode, pdf417gen and python-barcode packages and stored here, so this
+# script needs only the standard library.
+
+# QR code, version 1, error correction H (survives the card overlap): "QR Code".
 FAN_QR = [
-    "111111100010101111111",
-    "100000101110101000001",
-    "101110100010001011101",
-    "101110101100101011101",
-    "101110100101001011101",
-    "100000101001101000001",
+    "111111100010001111111",
+    "100000100000101000001",
+    "101110100100001011101",
+    "101110100011101011101",
+    "101110101011001011101",
+    "100000100010101000001",
     "111111101010101111111",
-    "000000000101100000000",
-    "111110111001110101010",
-    "010100011100000110101",
-    "010000101011100101110",
-    "101100010110010001101",
-    "000010101011010001000",
-    "000000001100000110100",
-    "111111101011111000010",
-    "100000100010010101111",
-    "101110101001001000011",
-    "101110101100000110100",
-    "101110101001111001000",
-    "100000101111110011100",
-    "111111101010101010010",
+    "000000001111000000000",
+    "001100111011011010000",
+    "101011000110101100110",
+    "111011100111111001111",
+    "001100010010111110000",
+    "011110110000000000000",
+    "000000001001101011011",
+    "111111101000010110000",
+    "100000100111010101111",
+    "101110100100011101011",
+    "101110101110010000010",
+    "101110101011001001000",
+    "100000100001001110001",
+    "111111100111111100100",
 ]
+
+# PDF417, 1 data column, security level 1, 9 rows: "PDF417".
+FAN_PDF417 = [
+    "11111111010101000111110101011111001111101010011111011101010111000000111111101000101001",
+    "11111111010101000111101010001000001101100000111101011110101001000000111111101000101001",
+    "11111111010101000110101011111000001011010000011100010101000111100000111111101000101001",
+    "11111111010101000110101111001111101010000110000011011010111101111100111111101000101001",
+    "11111111010101000111101011100011101111001011100111011110101110011100111111101000101001",
+    "11111111010101000111110101110000101011100000100110011110101111000100111111101000101001",
+    "11111111010101000111010011101111101101100001000100010100111011100000111111101000101001",
+    "11111111010101000101011111100011101100010000011101010101111110111000111111101000101001",
+    "11111111010101000101001101111100001001110000001011011111101001100010111111101000101001",
+]
+
+# Code 128 (set B) with check character: "Code 128".
+FAN_CODE128 = "110100100001000100011010001111010100001001101011001000011011001100100111001101100111001011101001100101000011001100011101011"
 
 
 def fan_gradient(top_left, bottom_right):
@@ -450,68 +470,47 @@ def fan_qr(x0, y0, size):
     return f'<path d="{" ".join(parts)}"/>'
 
 
-def fan_pdf417(x0, y0, x1, y1, rows=5, row_gap=7):
-    """A PDF417 symbol: start and stop patterns full height, stacked rows of codewords."""
-    start = [8, 1, 1, 1, 1, 1, 1, 3]  # bar, space, bar, ... in modules (real pattern)
-    stop = [7, 1, 1, 3, 1, 1, 1, 2, 1]
-    # Codeword area: deterministic pseudo-random bar/space runs per row.
-    seed = 7
-    data_rows = []
-    for _ in range(rows):
-        runs = []
-        total = 0
-        while total < 52:
-            seed = (seed * 1103515245 + 12345) % 2**31
-            w = 1 + (seed >> 16) % 4
-            runs.append(w)
-            total += w
-        if len(runs) % 2:  # end on a space so the stop pattern starts with a bar
-            runs.append(1)
-        data_rows.append(runs)
-    width_mod = sum(start) + max(sum(r) for r in data_rows) + sum(stop) + 2
-    u = (x1 - x0) / width_mod
+def module_runs(bits, x0, unit, y0, y1, bleed=0.3):
+    """Bars for one row of modules ("1" = bar), merging neighbouring bars."""
     out = []
+    for m in re.finditer("1+", bits):
+        x = x0 + m.start() * unit
+        w = (m.end() - m.start()) * unit
+        out.append(f'<rect x="{x - bleed / 2:g}" y="{y0:g}" width="{w + bleed:g}" height="{y1 - y0:g}"/>')
+    return out
 
-    def draw(runs, x, ya, yb):
-        for i, w in enumerate(runs):
-            if i % 2 == 0:
-                out.append(f'<rect x="{x:g}" y="{ya:g}" width="{w * u:g}" height="{yb - ya:g}"/>')
-            x += w * u
-        return x
 
-    xs = draw(start, x0, y0, y1) + u
-    xe = x1 - sum(stop) * u
-    draw(stop, xe, y0, y1)
-    rh = (y1 - y0 - row_gap * (rows - 1)) / rows
-    span = xe - u - xs
-    for i, runs in enumerate(data_rows):
-        ya = y0 + i * (rh + row_gap)
-        scale = span / sum(runs)
-        x = xs
-        for j, w in enumerate(runs):
-            if j % 2 == 0:
-                out.append(f'<rect x="{x:g}" y="{ya:g}" width="{w * scale:g}" height="{rh:g}"/>')
-            x += w * scale
+def fan_pdf417(x0, y0, x1, y1, rows=FAN_PDF417):
+    """The PDF417 symbol, stretched to fill the box. Rows touch, as in print."""
+    unit = (x1 - x0) / len(rows[0])
+    rh = (y1 - y0) / len(rows)
+    out = []
+    for i, bits in enumerate(rows):
+        # A little overlap between rows so the start and stop columns are seamless.
+        out += module_runs(bits, x0, unit, y0 + i * rh - 0.2, y0 + (i + 1) * rh + 0.2)
     return "\n".join(out)
+
+
+def fan_code128(x0, y0, x1, y1, bits=FAN_CODE128):
+    return "\n".join(module_runs(bits, x0, (x1 - x0) / len(bits), y0, y1))
 
 
 def code_fan():
     # Back left: a QR card. Middle right: a PDF417 card. Front: a Code 128 label.
     # These are three of the four codes the app's Create tab makes.
-    qcx, qcy, qs = 374, 412, 356
+    qcx, qcy, qs = 360, 412, 356
     q_t = f"rotate(-11 {qcx} {qcy})"
     qx0, qy0 = qcx - qs / 2, qcy - qs / 2
     qpad = 42
     qr = fan_qr(qx0 + qpad, qy0 + qpad, qs - 2 * qpad)
 
-    pcx, pcy, pw, ph = 656, 432, 366, 270
+    pcx, pcy, pw, ph = 684, 436, 340, 262
     p_t = f"rotate(11 {pcx} {pcy})"
     px0, py0 = pcx - pw / 2, pcy - ph / 2
-    pdf = fan_pdf417(px0 + 38, py0 + 42, px0 + pw - 38, py0 + ph - 42, rows=4, row_gap=9)
+    pdf = fan_pdf417(px0 + 34, py0 + 44, px0 + pw - 34, py0 + ph - 44)
 
     fx0, fy0, fx1, fy1 = 302, 566, 722, 820
-    widths = [18, 9, 27, 9, 18, 27, 9, 18, 9, 27, 18, 9, 18]
-    bars = barcode(C, fy0 + 54, fy1 - 54, widths, 11, 5)
+    bars = fan_code128(fx0 + 38, fy0 + 50, fx1 - 38, fy1 - 50)
 
     svgs = {
         "Bars": svg_doc(bars), "Label": svg_doc(rrect(fx0, fy0, fx1, fy1, 60)),
