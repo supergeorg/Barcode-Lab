@@ -498,19 +498,19 @@ def fan_code128(x0, y0, x1, y1, bits=FAN_CODE128):
 def code_fan():
     # Back left: a QR card. Middle right: a PDF417 card. Front: a Code 128 label.
     # These are three of the four codes the app's Create tab makes.
-    qcx, qcy, qs = 360, 412, 356
+    qcx, qcy, qs = 336, 412, 336
     q_t = f"rotate(-11 {qcx} {qcy})"
     qx0, qy0 = qcx - qs / 2, qcy - qs / 2
     qpad = 42
     qr = fan_qr(qx0 + qpad, qy0 + qpad, qs - 2 * qpad)
 
-    pcx, pcy, pw, ph = 684, 436, 340, 262
-    p_t = f"rotate(11 {pcx} {pcy})"
+    pcx, pcy, pw, ph = 668, 440, 404, 268
+    p_t = f"rotate(6 {pcx} {pcy})"
     px0, py0 = pcx - pw / 2, pcy - ph / 2
-    pdf = fan_pdf417(px0 + 34, py0 + 44, px0 + pw - 34, py0 + ph - 44)
+    pdf = fan_pdf417(px0 + 26, py0 + 40, px0 + pw - 26, py0 + ph - 40)
 
-    fx0, fy0, fx1, fy1 = 302, 566, 722, 820
-    bars = fan_code128(fx0 + 38, fy0 + 50, fx1 - 38, fy1 - 50)
+    fx0, fy0, fx1, fy1 = 272, 566, 752, 820
+    bars = fan_code128(fx0 + 30, fy0 + 48, fx1 - 30, fy1 - 48)
 
     svgs = {
         "Bars": svg_doc(bars), "Label": svg_doc(rrect(fx0, fy0, fx1, fy1, 60)),
