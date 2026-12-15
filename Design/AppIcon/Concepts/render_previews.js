@@ -19,7 +19,7 @@ const args = process.argv.slice(2);
 const fbIndex = args.indexOf('--fallback');
 const fallbackDir = fbIndex >= 0 ? args.splice(fbIndex, 2)[1] : null;
 const [conceptsDir, outDir] = args;
-const APP_ICON = 'CodeStack';
+const APP_ICON = 'CodeFan';
 const names = ['Magnifier', 'Viewfinder', 'CodeStack', 'PriceTag', 'CodeTrio', 'CodeFan', 'CodeSet'];
 
 function color(spec) {
