@@ -1,17 +1,17 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
 <g fill="#FFFFFF">
-<rect x="214" y="236" width="30" height="552" rx="8"/>
-<rect x="264" y="236" width="16" height="552" rx="8"/>
-<rect x="300" y="236" width="44" height="552" rx="8"/>
-<rect x="364" y="236" width="16" height="552" rx="8"/>
-<rect x="400" y="236" width="34" height="552" rx="8"/>
-<rect x="454" y="236" width="16" height="552" rx="8"/>
-<rect x="490" y="236" width="44" height="552" rx="8"/>
-<rect x="554" y="236" width="16" height="552" rx="8"/>
-<rect x="590" y="236" width="34" height="552" rx="8"/>
-<rect x="644" y="236" width="16" height="552" rx="8"/>
-<rect x="680" y="236" width="44" height="552" rx="8"/>
-<rect x="744" y="236" width="16" height="552" rx="8"/>
-<rect x="780" y="236" width="30" height="552" rx="8"/>
+<rect x="406" y="534" width="20" height="194" rx="5"/>
+<rect x="438" y="534" width="10" height="194" rx="5"/>
+<rect x="460" y="534" width="30" height="194" rx="5"/>
+<rect x="502" y="534" width="10" height="194" rx="5"/>
+<rect x="524" y="534" width="20" height="194" rx="5"/>
+<rect x="556" y="534" width="30" height="194" rx="5"/>
+<rect x="598" y="534" width="10" height="194" rx="5"/>
+<rect x="620" y="534" width="20" height="194" rx="5"/>
+<rect x="652" y="534" width="10" height="194" rx="5"/>
+<rect x="674" y="534" width="30" height="194" rx="5"/>
+<rect x="716" y="534" width="20" height="194" rx="5"/>
+<rect x="748" y="534" width="10" height="194" rx="5"/>
+<rect x="770" y="534" width="20" height="194" rx="5"/>
 </g>
 </svg>

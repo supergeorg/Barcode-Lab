@@ -11,9 +11,13 @@ Concepts:
   * Viewfinder  - camera corner brackets, a barcode and a red scan beam.
   * CodeStack   - a QR card behind a barcode label: scan *and* create.
   * PriceTag    - a tilted price tag carrying a barcode.
+  * CodeTrio    - CodeStack with an Aztec card too, in softer colours.
   * CodeFan     - QR, Aztec and barcode cards fanned out, in softer colours.
 
-Usage: python3 generate_concepts.py <output-dir>
+The chosen concept, APP_ICON, is also the app's icon. Pass --app-icon to
+write it to the app target as well.
+
+Usage: python3 generate_concepts.py <output-dir> [--app-icon <AppIcon.icon path>]
 """
 
 import json
@@ -321,17 +325,91 @@ def price_tag():
     return doc, svgs
 
 
-# --- 5. Code fan (QR, Aztec and barcode) -------------------------------------
+# --- 5. Code trio (QR, Aztec and a barcode) ---------------------------------
 
 
-def diagonal_gradient(top_left, bottom_right):
+def aztec(cx, cy, s):
+    """An Aztec bullseye: two square rings and a centre square, size s."""
+    out = []
+    for size, r in ((s, s * 0.16), (s * 0.58, s * 0.1)):
+        w = s * 0.12
+        h = size / 2
+        outer = rrect_path(cx - h, cy - h, cx + h, cy + h, r)
+        hole = rrect_path(cx - h + w, cy - h + w, cx + h - w, cy + h - w, max(r - w, 2), cw=False)
+        out.append(f'<path fill-rule="evenodd" d="{outer} {hole}"/>')
+    c = s * 0.1
+    out.append(rrect(cx - c, cy - c, cx + c, cy + c, c * 0.35))
+    return "\n".join(out)
+
+
+def code_trio():
+    cs, cr, m = 300, 64, 30  # card size, corner radius, module size
+
+    def card(cx, cy):
+        return rrect(cx - cs / 2, cy - cs / 2, cx + cs / 2, cy + cs / 2, cr)
+
+    # Back left: QR card tilted left.
+    qcx, qcy, qt = 356, 420, "rotate(-12 356 420)"
+    x0, y0, pad, fs = qcx - cs / 2, qcy - cs / 2, 40, 88
+    qr = [finder(x0 + pad, y0 + pad, fs), finder(x0 + cs - pad - fs, y0 + pad, fs),
+          finder(x0 + pad, y0 + cs - pad - fs, fs)]
+    for dx, dy in [(0, 0), (1, 1), (0, 2), (2, 0), (2, 2)]:
+        x, y = x0 + cs - pad - 3 * m - 8 + dx * (m + 4), y0 + cs - pad - 3 * m - 8 + dy * (m + 4)
+        qr.append(rrect(x, y, x + m, y + m, 8))
+    qr.append(rrect(qcx - m / 2, y0 + pad + 6, qcx + m / 2, y0 + pad + 6 + m, 8))
+
+    # Back right: Aztec card tilted right.
+    acx, acy, at = 668, 420, "rotate(12 668 420)"
+    az = [aztec(acx, acy, 176)]
+    ax0, ay0 = acx - cs / 2, acy - cs / 2
+    for x, y in [(ax0 + 30, ay0 + 30), (ax0 + cs - 30 - m, ay0 + 30), (ax0 + 30, ay0 + cs - 30 - m),
+                 (ax0 + cs - 30 - m, ay0 + cs - 30 - m), (acx - m / 2, ay0 + 30), (ax0 + 30, acy - m / 2)]:
+        az.append(rrect(x, y, x + m, y + m, 8))
+
+    # Front: barcode label, centred below.
+    fx0, fy0, fx1, fy1 = 272, 520, 752, 820
+    widths = [20, 10, 30, 10, 20, 30, 10, 20, 10, 30, 20, 10, 20]
+    bars = barcode(C, fy0 + 62, fy1 - 62, widths, 12, 5)
+
+    svgs = {
+        "Bars": svg_doc(bars), "Label": svg_doc(rrect(fx0, fy0, fx1, fy1, 64)),
+        "QR": svg_doc("\n".join(qr), qt), "QRCard": svg_doc(card(qcx, qcy), qt),
+        "Aztec": svg_doc("\n".join(az), at), "AztecCard": svg_doc(card(acx, acy), at),
+    }
+    ink, ink_dark = ("#3B2DB0", 1.0), ("#B9B2FF", 1.0)
+    card_dark = ("#3B3A52", 0.75)
+    doc = document(
+        # A gentle analogous blend, periwinkle to violet, instead of a strong ramp.
+        background(("#86A8FF", "#7354F2"), ("#2A2940", "#0F0E1A")),
+        [
+            group("Label", [
+                layer("Bars", ink, ink_dark),
+                layer("Label", (WHITE, 1.0), ("#3B3A52", 1.0)),
+            ], shadow="neutral", shadow_opacity=0.5),
+            group("Aztec Card", [
+                layer("Aztec", ink, ink_dark),
+                layer("AztecCard", (WHITE, 0.62), card_dark),
+            ], shadow="neutral", shadow_opacity=0.3, translucency=0.35, blur=0.5),
+            group("QR Card", [
+                layer("QR", ink, ink_dark),
+                layer("QRCard", (WHITE, 0.62), card_dark),
+            ], shadow="neutral", shadow_opacity=0.3, translucency=0.35, blur=0.5),
+        ],
+    )
+    return doc, svgs
+
+
+# --- 6. Code fan (QR, Aztec and barcode) -------------------------------------
+
+
+def fan_gradient(top_left, bottom_right):
     return {
         "linear-gradient": [srgb(top_left), srgb(bottom_right)],
         "orientation": {"start": {"x": 0.15, "y": 0.0}, "stop": {"x": 0.85, "y": 1.0}},
     }
 
 
-def aztec(cx, cy, s):
+def aztec_rings(cx, cy, s):
     """An Aztec bullseye: nested square rings, a centre dot and a dotted data ring."""
     out = []
     for half, ring in ((s * 0.5, s * 0.1), (s * 0.3, s * 0.1)):
@@ -364,7 +442,7 @@ def code_fan():
         qr.append(rrect(x, y, x + m, y + m, 8))
 
     ax0, ay0 = acx - cs / 2, acy - cs / 2
-    az = aztec(acx, acy, cs * 0.62)
+    az = aztec_rings(acx, acy, cs * 0.62)
 
     fx0, fy0, fx1, fy1 = 292, 548, 732, 812
     widths = [18, 9, 27, 9, 18, 27, 9, 18, 9, 27, 18, 9, 18]
@@ -379,8 +457,8 @@ def code_fan():
     card_dark = "#323849"
     doc = document(
         [
-            {"value": diagonal_gradient("#8CC8FF", "#6B63F2")},
-            {"appearance": "dark", "value": diagonal_gradient("#232838", "#0B0C14")},
+            {"value": fan_gradient("#8CC8FF", "#6B63F2")},
+            {"appearance": "dark", "value": fan_gradient("#232838", "#0B0C14")},
         ],
         [
             group("Barcode label", [
@@ -405,17 +483,33 @@ CONCEPTS = {
     "Viewfinder": viewfinder,
     "CodeStack": code_stack,
     "PriceTag": price_tag,
+    "CodeTrio": code_trio,
     "CodeFan": code_fan,
 }
 
 
+# The concept the app ships with.
+APP_ICON = "CodeStack"
+
+
 def main():
-    out_dir = sys.argv[1] if len(sys.argv) > 1 else os.path.dirname(os.path.abspath(__file__))
+    args = sys.argv[1:]
+    app_icon = None
+    if "--app-icon" in args:
+        i = args.index("--app-icon")
+        app_icon = args[i + 1]
+        del args[i:i + 2]
+    out_dir = args[0] if args else os.path.dirname(os.path.abspath(__file__))
     os.makedirs(out_dir, exist_ok=True)
     for name, build in CONCEPTS.items():
         doc, svgs = build()
         write_bundle(out_dir, name, doc, svgs)
         print(f"wrote {name}.icon")
+    if app_icon:
+        parent, bundle = os.path.split(os.path.abspath(app_icon))
+        doc, svgs = CONCEPTS[APP_ICON]()
+        write_bundle(parent, os.path.splitext(bundle)[0], doc, svgs)
+        print(f"wrote {APP_ICON} to {app_icon}")
 
 
 if __name__ == "__main__":

@@ -1,5 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
 <g fill="#FFFFFF">
-<circle cx="456" cy="456" r="162"/>
+<g transform="rotate(-10 424 418)">
+<rect x="224" y="218" width="400" height="400" rx="76"/>
+</g>
 </g>
 </svg>

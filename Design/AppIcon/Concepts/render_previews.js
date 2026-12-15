@@ -5,14 +5,22 @@
 // shadows. It is only an approximation of Liquid Glass for quick review; the
 // real renders come from Icon Composer's ictool (see README.md).
 //
-// Usage: node render_previews.js <concepts-dir> <out-dir>
+// With --fallback it also writes the flattened, full-bleed 1024 px PNGs for
+// the asset catalog fallback (AppIcon-Light/Dark/Tinted.png) of the shipped
+// concept. The tinted one is greyscale on black, as the system expects.
+//
+// Usage: node render_previews.js <concepts-dir> <out-dir> [--fallback <appiconset-dir>]
 
 const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright');
 
-const [conceptsDir, outDir] = process.argv.slice(2);
-const names = ['Magnifier', 'Viewfinder', 'CodeStack', 'PriceTag'];
+const args = process.argv.slice(2);
+const fbIndex = args.indexOf('--fallback');
+const fallbackDir = fbIndex >= 0 ? args.splice(fbIndex, 2)[1] : null;
+const [conceptsDir, outDir] = args;
+const APP_ICON = 'CodeStack';
+const names = ['Magnifier', 'Viewfinder', 'CodeStack', 'PriceTag', 'CodeTrio'];
 
 function color(spec) {
   const [r, g, b, a] = spec.split(':')[1].split(',').map(Number);
@@ -23,9 +31,12 @@ function pick(specs, appearance) {
   return (specs.find((s) => s.appearance === appearance) || specs.find((s) => !s.appearance)).value;
 }
 
-function iconHTML(dir, appearance, size) {
+function iconHTML(dir, appearance, size, flat = false) {
   const doc = JSON.parse(fs.readFileSync(path.join(dir, 'icon.json'), 'utf8'));
-  const bg = pick(doc['fill-specializations'], appearance)['linear-gradient'].map(color);
+  const tinted = appearance === 'tinted';
+  if (tinted) appearance = 'dark';
+  const bg = tinted ? ['#1C1C1E', '#000000']
+    : pick(doc['fill-specializations'], appearance)['linear-gradient'].map(color);
   const k = size / 1024;
   let layers = '';
   // Groups are listed front to back; paint back to front.
@@ -44,8 +55,10 @@ function iconHTML(dir, appearance, size) {
     }
     layers += `<div class="l" style="filter:drop-shadow(0 ${10 * k}px ${18 * k}px rgba(0,0,0,${shadow * 0.7}))">${inner}</div>`;
   }
-  return `<div class="icon" style="width:${size}px;height:${size}px;border-radius:${size * 0.2237}px;background:linear-gradient(${bg[0]},${bg[1]})">${layers}
-    <div class="l" style="border-radius:inherit;box-shadow:inset 0 ${2 * k}px ${3 * k}px rgba(255,255,255,.35), inset 0 -${2 * k}px ${4 * k}px rgba(0,0,0,.15)"></div></div>`;
+  if (tinted) layers = `<div class="l" style="filter:grayscale(1) brightness(1.5)">${layers}</div>`;
+  const radius = flat ? 0 : size * 0.2237;
+  const edge = flat ? '' : `<div class="l" style="border-radius:inherit;box-shadow:inset 0 ${2 * k}px ${3 * k}px rgba(255,255,255,.35), inset 0 -${2 * k}px ${4 * k}px rgba(0,0,0,.15)"></div>`;
+  return `<div class="icon" style="width:${size}px;height:${size}px;border-radius:${radius}px;background:linear-gradient(${bg[0]},${bg[1]})">${layers}${edge}</div>`;
 }
 
 const css = `body{margin:0;font:600 22px -apple-system,Helvetica,Arial,sans-serif}
@@ -78,5 +91,13 @@ function overview() {
   };
   for (const n of names) await shoot(sheet(path.join(conceptsDir, n + '.icon')), `${n}.png`);
   await shoot(overview(), 'Overview.png');
+  if (fallbackDir) {
+    const flatPage = await browser.newPage({ deviceScaleFactor: 1, viewport: { width: 1024, height: 1024 } });
+    const dir = path.join(conceptsDir, APP_ICON + '.icon');
+    for (const [appearance, file] of [[undefined, 'AppIcon-Light.png'], ['dark', 'AppIcon-Dark.png'], ['tinted', 'AppIcon-Tinted.png']]) {
+      await flatPage.setContent(`<style>${css}</style>${iconHTML(dir, appearance, 1024, true)}`);
+      await (await flatPage.$('.icon')).screenshot({ path: path.join(fallbackDir, file), omitBackground: false });
+    }
+  }
   await browser.close();
 })();

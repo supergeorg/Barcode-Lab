@@ -71,13 +71,17 @@ xcodebuild test \
 
 ## App icon
 
-The app icon is an Icon Composer document, `Barcode Scanner/AppIcon.icon` (icon.json + SVG layers), which Xcode uses for the Liquid Glass icon. The PNGs in `Assets.xcassets/AppIcon.appiconset` are flattened fallbacks. Both are generated. Edit `Design/AppIcon/generate_app_icon.py` and regenerate:
+The app icon is an Icon Composer document, `Barcode Scanner/AppIcon.icon` (icon.json + SVG layers), which Xcode uses for the Liquid Glass icon. It is the CodeStack concept from `Design/AppIcon/Concepts`. The PNGs in `Assets.xcassets/AppIcon.appiconset` are flattened fallbacks. Both are generated. Edit `Design/AppIcon/Concepts/generate_concepts.py` and regenerate:
 
 ```sh
-python3 Design/AppIcon/generate_app_icon.py "Barcode Scanner/AppIcon.icon" "Barcode Scanner/Assets.xcassets/AppIcon.appiconset"
+python3 Design/AppIcon/Concepts/generate_concepts.py Design/AppIcon/Concepts --app-icon "Barcode Scanner/AppIcon.icon"
+node Design/AppIcon/Concepts/render_previews.js Design/AppIcon/Concepts /tmp/icon-previews --fallback "Barcode Scanner/Assets.xcassets/AppIcon.appiconset"
 ```
 
-The script needs Pillow and NumPy. It's a design tool, not part of the app, so it is the one place outside Apple frameworks.
+- Use only keys Icon Composer understands in `icon.json` (check by opening the bundle in Icon Composer or exporting it with `ictool`; unknown keys are silently ignored).
+- Keep layers flat single-colour shapes. Colour goes in layer fills, glass effects in group settings; don't bake in shadows, highlights or blur.
+- The scripts are design tools, not part of the app, so they are the one place outside Apple frameworks. The Python script needs only the standard library; the preview script needs Playwright.
+- Verify icon changes with Icon Composer renders (Default, Dark, TintedDark, ClearLight) on a Mac before merging.
 
 ## Pull requests
 
