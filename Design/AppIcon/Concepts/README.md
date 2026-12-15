@@ -1,6 +1,6 @@
 # App icon concepts
 
-Four app icon concepts, each an Icon Composer document (`<Name>.icon`: `icon.json` plus one flat SVG per layer). Open any of them in Icon Composer, or drop one into Xcode in place of `Barcode Scanner/AppIcon.icon`.
+Five app icon concepts, each an Icon Composer document (`<Name>.icon`: `icon.json` plus one flat SVG per layer). Open any of them in Icon Composer, or drop one into Xcode in place of `Barcode Scanner/AppIcon.icon`.
 
 | Concept | Idea | Groups (front to back) |
 |---|---|---|
@@ -8,6 +8,7 @@ Four app icon concepts, each an Icon Composer document (`<Name>.icon`: `icon.jso
 | Viewfinder | Camera corner brackets, a barcode and a red scan beam | Beam, Barcode, Frame |
 | CodeStack | A QR card behind a barcode label: scan and create | Label (bars, card), QR Card (modules, card) |
 | PriceTag | A tilted price tag carrying a barcode | Barcode, Tag |
+| CodeFan | CodeStack grown to three code types: QR and Aztec cards fanned behind a barcode label, on a soft sky-to-periwinkle gradient with navy ink | Barcode label, Aztec card, QR card |
 
 Following Apple's Liquid Glass icon guidance, the layers are solid single-colour shapes. Colour lives in the layer fills (with dark-appearance specialisations) and the glass effects (specular, shadow, translucency, blur) are group settings, so nothing is baked into the artwork. Tinted and clear appearances are derived by the system.
 

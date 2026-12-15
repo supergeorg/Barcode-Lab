@@ -11,6 +11,7 @@ Concepts:
   * Viewfinder  - camera corner brackets, a barcode and a red scan beam.
   * CodeStack   - a QR card behind a barcode label: scan *and* create.
   * PriceTag    - a tilted price tag carrying a barcode.
+  * CodeFan     - QR, Aztec and barcode cards fanned out, in softer colours.
 
 Usage: python3 generate_concepts.py <output-dir>
 """
@@ -320,11 +321,91 @@ def price_tag():
     return doc, svgs
 
 
+# --- 5. Code fan (QR, Aztec and barcode) -------------------------------------
+
+
+def diagonal_gradient(top_left, bottom_right):
+    return {
+        "linear-gradient": [srgb(top_left), srgb(bottom_right)],
+        "orientation": {"start": {"x": 0.15, "y": 0.0}, "stop": {"x": 0.85, "y": 1.0}},
+    }
+
+
+def aztec(cx, cy, s):
+    """An Aztec bullseye: nested square rings, a centre dot and a dotted data ring."""
+    out = []
+    for half, ring in ((s * 0.5, s * 0.1), (s * 0.3, s * 0.1)):
+        outer = rrect_path(cx - half, cy - half, cx + half, cy + half, half * 0.22)
+        h2 = half - ring
+        hole = rrect_path(cx - h2, cy - h2, cx + h2, cy + h2, h2 * 0.2, cw=False)
+        out.append(f'<path fill-rule="evenodd" d="{outer} {hole}"/>')
+    d = s * 0.1
+    out.append(rrect(cx - d, cy - d, cx + d, cy + d, d * 0.35))
+    return "\n".join(out)
+
+
+def code_fan():
+    # Back left: QR card. Back right: Aztec card. Front: barcode label.
+    cs = 330
+    qcx, qcy, acx, acy = 378, 396, 646, 396
+    q_t, a_t = f"rotate(-12 {qcx} {qcy})", f"rotate(12 {acx} {acy})"
+
+    qx0, qy0 = qcx - cs / 2, qcy - cs / 2
+    pad, fs = 44, 92
+    qr = [finder(qx0 + pad, qy0 + pad, fs),
+          finder(qx0 + cs - pad - fs, qy0 + pad, fs),
+          finder(qx0 + pad, qy0 + cs - pad - fs, fs)]
+    m = 28
+    mx0, my0 = qx0 + cs - pad - 3 * m - 2 * 6, qy0 + cs - pad - 3 * m - 2 * 6
+    for cxm, cym in [(0, 0), (2, 0), (1, 1), (0, 2), (2, 2)]:
+        x, y = mx0 + cxm * (m + 6), my0 + cym * (m + 6)
+        qr.append(rrect(x, y, x + m, y + m, 8))
+    for x, y in [(qcx - m / 2, qy0 + pad + 8), (qx0 + pad + 8, qcy - m / 2)]:
+        qr.append(rrect(x, y, x + m, y + m, 8))
+
+    ax0, ay0 = acx - cs / 2, acy - cs / 2
+    az = aztec(acx, acy, cs * 0.62)
+
+    fx0, fy0, fx1, fy1 = 292, 548, 732, 812
+    widths = [18, 9, 27, 9, 18, 27, 9, 18, 9, 27, 18, 9, 18]
+    bars = barcode(C, fy0 + 56, fy1 - 56, widths, 11, 5)
+
+    svgs = {
+        "Bars": svg_doc(bars), "Label": svg_doc(rrect(fx0, fy0, fx1, fy1, 60)),
+        "Aztec": svg_doc(az, a_t), "AztecCard": svg_doc(rrect(ax0, ay0, ax0 + cs, ay0 + cs, 66), a_t),
+        "QR": svg_doc("\n".join(qr), q_t), "QRCard": svg_doc(rrect(qx0, qy0, qx0 + cs, qy0 + cs, 66), q_t),
+    }
+    ink, ink_dark = ("#1F2F6B", 1.0), ("#AFC4FF", 1.0)
+    card_dark = "#323849"
+    doc = document(
+        [
+            {"value": diagonal_gradient("#8CC8FF", "#6B63F2")},
+            {"appearance": "dark", "value": diagonal_gradient("#232838", "#0B0C14")},
+        ],
+        [
+            group("Barcode label", [
+                layer("Bars", ink, ink_dark),
+                layer("Label", (WHITE, 1.0), (card_dark, 1.0)),
+            ], shadow="neutral", shadow_opacity=0.5),
+            group("Aztec card", [
+                layer("Aztec", ink, ink_dark),
+                layer("AztecCard", (WHITE, 0.75), (card_dark, 0.8)),
+            ], shadow="neutral", shadow_opacity=0.4, translucency=0.25, blur=0.4),
+            group("QR card", [
+                layer("QR", ink, ink_dark),
+                layer("QRCard", (WHITE, 0.6), (card_dark, 0.7)),
+            ], shadow="neutral", shadow_opacity=0.3, translucency=0.35, blur=0.5),
+        ],
+    )
+    return doc, svgs
+
+
 CONCEPTS = {
     "Magnifier": magnifier,
     "Viewfinder": viewfinder,
     "CodeStack": code_stack,
     "PriceTag": price_tag,
+    "CodeFan": code_fan,
 }
 
 
