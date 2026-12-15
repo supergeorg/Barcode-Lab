@@ -1,6 +1,11 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "CFBundleDisplayName" : {
+      "comment" : "App name on the Home Screen. Brand name, not translated.",
+      "extractionState" : "manual",
+      "shouldTranslate" : false
+    },
     "NSCameraUsageDescription" : {
       "comment" : "Camera permission prompt.",
       "extractionState" : "manual",

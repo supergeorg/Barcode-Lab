@@ -1,4 +1,4 @@
-# Barcode Scanner
+# Barcode Lab
 
 A small iOS app for reading and creating barcodes. It runs entirely on the device: no network access, no accounts, no analytics and no scan history.
 
@@ -27,6 +27,13 @@ A small iOS app for reading and creating barcodes. It runs entirely on the devic
 - Generates QR, Aztec, PDF417 and Code 128 codes with Core Image.
 - Per-type options, such as QR error correction.
 - Copy the image, share it, or save it to Photos.
+
+## App Store
+
+- Name: **Barcode Lab** (a brand name, the same in every language)
+- Subtitle: **Check and create barcodes** (25 of 30 characters)
+
+The repo holds no App Store metadata, so set the subtitle in App Store Connect. The Xcode project, target, scheme, folders and bundle identifier (`georgmeissner.Barcode-Scanner`) keep the old "Barcode Scanner" name; only the name shown on the Home Screen (`CFBundleDisplayName`) changed.
 
 ## Requirements
 

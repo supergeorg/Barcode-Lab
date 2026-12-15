@@ -4,7 +4,9 @@ Guidance for AI coding agents (and humans) working on this repository. Read this
 
 ## What this is
 
-A SwiftUI iOS app with two tabs:
+Barcode Lab, a SwiftUI iOS app with two tabs. The name users see is set by `INFOPLIST_KEY_CFBundleDisplayName`; the project, target, scheme, folders and bundle identifier still say "Barcode Scanner", so keep using those paths. "Barcode Lab" is a brand name: don't translate it.
+
+The tabs:
 
 - **Scan**: live barcode scanning with VisionKit's `DataScannerViewController`, plus a detail sheet showing content, code type and technical structure.
 - **Create**: QR, Aztec, PDF417 and Code 128 generation with Core Image, with copy, share and save to Photos.
