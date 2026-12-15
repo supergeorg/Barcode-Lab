@@ -12,7 +12,10 @@ Concepts:
   * CodeStack   - a QR card behind a barcode label: scan *and* create.
   * PriceTag    - a tilted price tag carrying a barcode.
 
-Usage: python3 generate_concepts.py <output-dir>
+The chosen concept, APP_ICON, is also the app's icon. Pass --app-icon to
+write it to the app target as well.
+
+Usage: python3 generate_concepts.py <output-dir> [--app-icon <AppIcon.icon path>]
 """
 
 import json
@@ -328,13 +331,28 @@ CONCEPTS = {
 }
 
 
+# The concept the app ships with.
+APP_ICON = "CodeStack"
+
+
 def main():
-    out_dir = sys.argv[1] if len(sys.argv) > 1 else os.path.dirname(os.path.abspath(__file__))
+    args = sys.argv[1:]
+    app_icon = None
+    if "--app-icon" in args:
+        i = args.index("--app-icon")
+        app_icon = args[i + 1]
+        del args[i:i + 2]
+    out_dir = args[0] if args else os.path.dirname(os.path.abspath(__file__))
     os.makedirs(out_dir, exist_ok=True)
     for name, build in CONCEPTS.items():
         doc, svgs = build()
         write_bundle(out_dir, name, doc, svgs)
         print(f"wrote {name}.icon")
+    if app_icon:
+        parent, bundle = os.path.split(os.path.abspath(app_icon))
+        doc, svgs = CONCEPTS[APP_ICON]()
+        write_bundle(parent, os.path.splitext(bundle)[0], doc, svgs)
+        print(f"wrote {APP_ICON} to {app_icon}")
 
 
 if __name__ == "__main__":
