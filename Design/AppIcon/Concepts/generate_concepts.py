@@ -1,0 +1,341 @@
+"""Generates the app icon concepts as Icon Composer documents.
+
+Each concept is written as ``<Name>.icon`` (icon.json + one SVG per layer),
+the bundle format Icon Composer and Xcode 26 open directly. The SVG layers
+are flat, single-colour shapes on a 1024 pt canvas: colour comes from the
+layer fills in icon.json, and the Liquid Glass material (specular, shadow,
+translucency, blur) comes from the group settings, so nothing is baked in.
+
+Concepts:
+  * Magnifier   - the current icon, rebuilt on the real icon.json schema.
+  * Viewfinder  - camera corner brackets, a barcode and a red scan beam.
+  * CodeStack   - a QR card behind a barcode label: scan *and* create.
+  * PriceTag    - a tilted price tag carrying a barcode.
+
+Usage: python3 generate_concepts.py <output-dir>
+"""
+
+import json
+import math
+import os
+import shutil
+import sys
+
+CANVAS = 1024
+C = CANVAS / 2
+
+
+# --- Helpers -----------------------------------------------------------------
+
+
+def srgb(hex_color, a=1.0):
+    r, g, b = (int(hex_color[i:i + 2], 16) / 255 for i in (1, 3, 5))
+    return f"srgb:{r:.5f},{g:.5f},{b:.5f},{a:.5f}"
+
+
+def vertical_gradient(top, bottom):
+    return {
+        "linear-gradient": [srgb(top), srgb(bottom)],
+        "orientation": {"start": {"x": 0.5, "y": 0.0}, "stop": {"x": 0.5, "y": 1.0}},
+    }
+
+
+def background(light, dark):
+    """Document fill: a vertical gradient for the light and dark appearances."""
+    return [
+        {"value": vertical_gradient(*light)},
+        {"appearance": "dark", "value": vertical_gradient(*dark)},
+    ]
+
+
+def fill(light, dark=None):
+    """Layer fill specialisations. Each colour is (hex, alpha)."""
+    specs = [{"value": {"solid": srgb(*light)}}]
+    if dark:
+        specs.append({"appearance": "dark", "value": {"solid": srgb(*dark)}})
+    return specs
+
+
+def layer(name, light, dark=None, opacity=None):
+    out = {
+        "name": name,
+        "image-name": f"{name}.svg",
+        "glass": True,
+        "fill-specializations": fill(light, dark),
+    }
+    if opacity is not None:
+        out["opacity"] = opacity
+    return out
+
+
+def group(name, layers, *, shadow="neutral", shadow_opacity=0.5, translucency=None,
+          blur=None, lighting="combined", specular=True):
+    g = {
+        "name": name,
+        "layers": layers,
+        "lighting": lighting,
+        "specular": specular,
+        "shadow": {"kind": shadow, "opacity": shadow_opacity},
+    }
+    if translucency is not None:
+        g["translucency"] = {"enabled": True, "value": translucency}
+    if blur is not None:
+        g["blur-material"] = blur
+    return g
+
+
+def svg_doc(body, transform=None):
+    inner = f'<g transform="{transform}">\n{body}\n</g>' if transform else body
+    return (
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="{CANVAS}" height="{CANVAS}" '
+        f'viewBox="0 0 {CANVAS} {CANVAS}">\n<g fill="#FFFFFF">\n{inner}\n</g>\n</svg>\n'
+    )
+
+
+def rrect(x0, y0, x1, y1, r):
+    return f'<rect x="{x0:g}" y="{y0:g}" width="{x1 - x0:g}" height="{y1 - y0:g}" rx="{r:g}"/>'
+
+
+def circle_path(cx, cy, r, cw=True):
+    s = 1 if cw else 0
+    return (f"M{cx - r:g},{cy:g} A{r:g},{r:g} 0 1 {s} {cx + r:g},{cy:g} "
+            f"A{r:g},{r:g} 0 1 {s} {cx - r:g},{cy:g} Z")
+
+
+def rrect_path(x0, y0, x1, y1, r, cw=True):
+    """A rounded rectangle as a path, so it can be combined with holes."""
+    if cw:
+        return (f"M{x0 + r:g},{y0:g} H{x1 - r:g} A{r:g},{r:g} 0 0 1 {x1:g},{y0 + r:g} "
+                f"V{y1 - r:g} A{r:g},{r:g} 0 0 1 {x1 - r:g},{y1:g} H{x0 + r:g} "
+                f"A{r:g},{r:g} 0 0 1 {x0:g},{y1 - r:g} V{y0 + r:g} A{r:g},{r:g} 0 0 1 {x0 + r:g},{y0:g} Z")
+    return (f"M{x0 + r:g},{y0:g} A{r:g},{r:g} 0 0 0 {x0:g},{y0 + r:g} V{y1 - r:g} "
+            f"A{r:g},{r:g} 0 0 0 {x0 + r:g},{y1:g} H{x1 - r:g} A{r:g},{r:g} 0 0 0 {x1:g},{y1 - r:g} "
+            f"V{y0 + r:g} A{r:g},{r:g} 0 0 0 {x1 - r:g},{y0:g} Z")
+
+
+def barcode(x_centre, y0, y1, widths, gap, radius, unit=1.0):
+    """Bars laid out left to right from a list of widths, centred on x_centre."""
+    widths = [w * unit for w in widths]
+    gap *= unit
+    total = sum(widths) + gap * (len(widths) - 1)
+    x = x_centre - total / 2
+    out = []
+    for w in widths:
+        out.append(rrect(x, y0, x + w, y1, min(radius, w / 2)))
+        x += w + gap
+    return "\n".join(out)
+
+
+def write_bundle(out_dir, name, doc, svgs):
+    path = os.path.join(out_dir, f"{name}.icon")
+    if os.path.exists(path):
+        shutil.rmtree(path)
+    os.makedirs(os.path.join(path, "Assets"))
+    with open(os.path.join(path, "icon.json"), "w") as f:
+        json.dump(doc, f, indent=2)
+        f.write("\n")
+    for layer_name, svg in svgs.items():
+        with open(os.path.join(path, "Assets", f"{layer_name}.svg"), "w") as f:
+            f.write(svg)
+
+
+def document(fill_specs, groups):
+    return {
+        "fill-specializations": fill_specs,
+        "groups": groups,  # first group is frontmost
+        "supported-platforms": {"squares": "shared"},
+    }
+
+
+WHITE = "#FFFFFF"
+
+
+# --- 1. Magnifier (rebuild of the current icon) ------------------------------
+
+
+def magnifier():
+    # Mirror-symmetric barcode behind a magnifying glass, as in the shipped icon.
+    centre_out = [44, 16, 34, 16, 44, 16, 30]
+    widths = list(reversed(centre_out[1:])) + centre_out
+    bars = barcode(C, 236, 788, widths, 20, 8)
+
+    cx = cy = 456
+    r_out, rim = 214, 54
+    rim_d = circle_path(cx, cy, r_out) + " " + circle_path(cx, cy, r_out - rim, cw=False)
+    handle_len, handle_w = 236, 88
+    mid = (r_out - 16) + handle_len / 2
+    hx = hy = cx + mid / math.sqrt(2)
+
+    svgs = {
+        "Rim": svg_doc(f'<path fill-rule="evenodd" d="{rim_d}"/>'),
+        "Handle": svg_doc(
+            f'<rect x="{hx - handle_len / 2:g}" y="{hy - handle_w / 2:g}" width="{handle_len:g}" '
+            f'height="{handle_w:g}" rx="{handle_w / 2:g}" transform="rotate(45 {hx:g} {hy:g})"/>'),
+        "Lens": svg_doc(f'<circle cx="{cx}" cy="{cy}" r="{r_out - rim + 2}"/>'),
+        "Bars": svg_doc(bars),
+    }
+    accent_dark = ("#FF8A3D", 1.0)
+    doc = document(
+        background(("#FFB23F", "#FF5A1F"), ("#2B2522", "#0C0A09")),
+        [
+            group("Magnifier", [
+                layer("Rim", (WHITE, 1.0), accent_dark),
+                layer("Handle", (WHITE, 1.0), accent_dark),
+                layer("Lens", (WHITE, 0.22), (WHITE, 0.12)),
+            ], shadow="neutral", shadow_opacity=0.5, translucency=0.25),
+            group("Barcode", [
+                layer("Bars", (WHITE, 0.8), ("#F2E6DC", 0.85)),
+            ], shadow="layer-color", shadow_opacity=0.35, translucency=0.4,
+                lighting="individual", blur=0.3),
+        ],
+    )
+    return doc, svgs
+
+
+# --- 2. Viewfinder -----------------------------------------------------------
+
+
+def viewfinder():
+    # Corner brackets: stroked paths with round caps on a 632 pt square.
+    i, arm, r, stroke = 226, 150, 64, 60
+    o = CANVAS - i
+    corners = [
+        f"M{i},{i + arm} V{i + r} A{r},{r} 0 0 1 {i + r},{i} H{i + arm}",
+        f"M{o - arm},{i} H{o - r} A{r},{r} 0 0 1 {o},{i + r} V{i + arm}",
+        f"M{o},{o - arm} V{o - r} A{r},{r} 0 0 1 {o - r},{o} H{o - arm}",
+        f"M{i + arm},{o} H{i + r} A{r},{r} 0 0 1 {i},{o - r} V{o - arm}",
+    ]
+    frame = "\n".join(
+        f'<path d="{d}" fill="none" stroke="#FFFFFF" stroke-width="{stroke}" '
+        f'stroke-linecap="round" stroke-linejoin="round"/>' for d in corners)
+
+    widths = [20, 10, 30, 10, 10, 20, 30, 10, 20, 10, 30, 20, 10, 10, 30, 10, 20]
+    bars = barcode(C, 336, 688, widths, 12, 5)
+    beam = rrect(250, C - 18, CANVAS - 250, C + 18, 18)
+
+    svgs = {"Beam": svg_doc(beam), "Bars": svg_doc(bars), "Frame": svg_doc(frame)}
+    doc = document(
+        background(("#3E8EFF", "#0B4FE0"), ("#2A2B31", "#0A0A0D")),
+        [
+            group("Beam", [layer("Beam", ("#FF3B30", 1.0), ("#FF453A", 1.0))],
+                  shadow="layer-color", shadow_opacity=0.6),
+            group("Barcode", [layer("Bars", (WHITE, 0.95), ("#64A8FF", 0.95))],
+                  shadow="neutral", shadow_opacity=0.35, translucency=0.25, lighting="individual"),
+            group("Frame", [layer("Frame", (WHITE, 1.0), ("#64A8FF", 1.0))],
+                  shadow="neutral", shadow_opacity=0.4, lighting="individual"),
+        ],
+    )
+    return doc, svgs
+
+
+# --- 3. Code stack (scan + create) -------------------------------------------
+
+
+def finder(x, y, s):
+    """A QR finder pattern: ring plus centre square, top-left at (x, y), size s."""
+    ring = s * 0.2
+    outer = rrect_path(x, y, x + s, y + s, s * 0.26)
+    hole = rrect_path(x + ring, y + ring, x + s - ring, y + s - ring, s * 0.12, cw=False)
+    dot_in = s * 0.34
+    dot = rrect(x + dot_in, y + dot_in, x + s - dot_in, y + s - dot_in, s * 0.08)
+    return f'<path fill-rule="evenodd" d="{outer} {hole}"/>\n{dot}'
+
+
+def code_stack():
+    # Back: a square QR card, rotated -10 degrees, up and to the left.
+    bcx, bcy, bs = 424, 418, 400
+    bx0, by0 = bcx - bs / 2, bcy - bs / 2
+    back_t = f"rotate(-10 {bcx} {bcy})"
+    back_card = rrect(bx0, by0, bx0 + bs, by0 + bs, 76)
+    pad, fs = 52, 112
+    qr = [finder(bx0 + pad, by0 + pad, fs),
+          finder(bx0 + bs - pad - fs, by0 + pad, fs),
+          finder(bx0 + pad, by0 + bs - pad - fs, fs)]
+    m = 34  # data modules in the remaining quarter
+    mods = [(0, 0), (1, 1), (0, 2), (2, 0), (2, 2), (1, 3), (3, 1), (3, 3), (0, 3)]
+    mx0, my0 = bx0 + bs - pad - 4 * m - 3 * 4, by0 + bs - pad - 4 * m - 3 * 4
+    for cxm, cym in mods:
+        x, y = mx0 + cxm * (m + 4), my0 + cym * (m + 4)
+        qr.append(rrect(x, y, x + m, y + m, 9))
+    # A few more data modules between the finders.
+    for x, y in [(bcx - m / 2, by0 + pad + 10), (bcx - m / 2, by0 + pad + 62),
+                 (bx0 + pad + 10, bcy - m / 2), (bx0 + pad + 62, bcy - m / 2)]:
+        qr.append(rrect(x, y, x + m, y + m, 9))
+
+    # Front: a landscape barcode label, down and to the right.
+    fx0, fy0, fx1, fy1 = 378, 470, 818, 792
+    front_card = rrect(fx0, fy0, fx1, fy1, 64)
+    widths = [20, 10, 30, 10, 20, 30, 10, 20, 10, 30, 20, 10, 20]
+    bars = barcode((fx0 + fx1) / 2, fy0 + 64, fy1 - 64, widths, 12, 5)
+
+    svgs = {
+        "Bars": svg_doc(bars), "Label": svg_doc(front_card),
+        "QR": svg_doc("\n".join(qr), back_t), "Card": svg_doc(back_card, back_t),
+    }
+    ink, ink_dark = ("#3A1FB8", 1.0), ("#B3A3FF", 1.0)
+    doc = document(
+        background(("#8F72FF", "#4A1FD6"), ("#26232F", "#0B0A10")),
+        [
+            group("Label", [
+                layer("Bars", ink, ink_dark),
+                layer("Label", (WHITE, 1.0), ("#3A3646", 1.0)),
+            ], shadow="neutral", shadow_opacity=0.55, lighting="combined"),
+            group("QR Card", [
+                layer("QR", ink, ink_dark),
+                layer("Card", (WHITE, 0.6), ("#3A3646", 0.7)),
+            ], shadow="neutral", shadow_opacity=0.35, translucency=0.35, blur=0.5),
+        ],
+    )
+    return doc, svgs
+
+
+# --- 4. Price tag ------------------------------------------------------------
+
+
+def price_tag():
+    t = f"rotate(-14 {C} {C}) translate(0 -8)"
+    x0, x1, yb, ys = 322, 702, 838, 392  # body sides, bottom, shoulder
+    apex = 186
+    rb = 60
+    tag = (f"M{x0},{ys} L{C - 62:g},{apex + 54} Q{C:g},{apex - 6} {C + 62:g},{apex + 54} "
+           f"L{x1},{ys} V{yb - rb} A{rb},{rb} 0 0 1 {x1 - rb},{yb} H{x0 + rb} "
+           f"A{rb},{rb} 0 0 1 {x0},{yb - rb} Z")
+    hole = circle_path(C, 322, 34, cw=False)
+    widths = [18, 9, 27, 9, 18, 27, 9, 18, 9, 27, 18]
+    bars = barcode(C, 452, 764, widths, 12, 5)
+
+    svgs = {
+        "Bars": svg_doc(bars, t),
+        "Tag": svg_doc(f'<path fill-rule="evenodd" d="{tag} {hole}"/>', t),
+    }
+    doc = document(
+        background(("#3BD58A", "#06905B"), ("#212A26", "#090C0B")),
+        [
+            group("Barcode", [layer("Bars", ("#0B5A3C", 1.0), ("#45E3A0", 1.0))],
+                  shadow="layer-color", shadow_opacity=0.3, lighting="individual"),
+            group("Tag", [layer("Tag", (WHITE, 1.0), ("#36403B", 1.0))],
+                  shadow="neutral", shadow_opacity=0.55, translucency=0.15),
+        ],
+    )
+    return doc, svgs
+
+
+CONCEPTS = {
+    "Magnifier": magnifier,
+    "Viewfinder": viewfinder,
+    "CodeStack": code_stack,
+    "PriceTag": price_tag,
+}
+
+
+def main():
+    out_dir = sys.argv[1] if len(sys.argv) > 1 else os.path.dirname(os.path.abspath(__file__))
+    os.makedirs(out_dir, exist_ok=True)
+    for name, build in CONCEPTS.items():
+        doc, svgs = build()
+        write_bundle(out_dir, name, doc, svgs)
+        print(f"wrote {name}.icon")
+
+
+if __name__ == "__main__":
+    main()

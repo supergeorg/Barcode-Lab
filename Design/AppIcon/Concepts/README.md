@@ -1,0 +1,32 @@
+# App icon concepts
+
+Four app icon concepts, each an Icon Composer document (`<Name>.icon`: `icon.json` plus one flat SVG per layer). Open any of them in Icon Composer, or drop one into Xcode in place of `Barcode Scanner/AppIcon.icon`.
+
+| Concept | Idea | Groups (front to back) |
+|---|---|---|
+| Magnifier | The current icon, rebuilt on the real icon.json schema | Magnifier (rim, handle, lens), Barcode |
+| Viewfinder | Camera corner brackets, a barcode and a red scan beam | Beam, Barcode, Frame |
+| CodeStack | A QR card behind a barcode label: scan and create | Label (bars, card), QR Card (modules, card) |
+| PriceTag | A tilted price tag carrying a barcode | Barcode, Tag |
+
+Following Apple's Liquid Glass icon guidance, the layers are solid single-colour shapes. Colour lives in the layer fills (with dark-appearance specialisations) and the glass effects (specular, shadow, translucency, blur) are group settings, so nothing is baked into the artwork. Tinted and clear appearances are derived by the system.
+
+## Regenerate
+
+```sh
+python3 Design/AppIcon/Concepts/generate_concepts.py Design/AppIcon/Concepts
+```
+
+## Previews
+
+Real Liquid Glass renders come from Icon Composer's `ictool` (macOS):
+
+```sh
+ICTOOL="/Applications/Xcode.app/Contents/Applications/Icon Composer.app/Contents/Executables/ictool"
+"$ICTOOL" Design/AppIcon/Concepts/Viewfinder.icon --export-image --output-file Viewfinder-Default.png \
+  --platform iOS --rendition Default --width 1024 --height 1024 --scale 1
+```
+
+Renditions: `Default`, `Dark`, `TintedLight`, `TintedDark`, `ClearLight`, `ClearDark`.
+
+`render_previews.js` makes rough flat previews with Chromium (no Mac needed): `node render_previews.js <concepts-dir> <out-dir>`. They approximate the glass and are only for quick review.
