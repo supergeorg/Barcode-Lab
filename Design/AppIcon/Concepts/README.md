@@ -8,7 +8,7 @@ Six app icon concepts, each an Icon Composer document (`<Name>.icon`: `icon.json
 | Viewfinder | Camera corner brackets, a barcode and a red scan beam | Beam, Barcode, Frame |
 | CodeStack | A QR card behind a barcode label: scan and create | Label (bars, card), QR Card (modules, card) |
 | PriceTag | A tilted price tag carrying a barcode | Barcode, Tag |
-| CodeFan | CodeStack grown to three code types: QR and Aztec cards fanned behind a barcode label, on a soft sky-to-periwinkle gradient with navy ink | Barcode label, Aztec card, QR card |
+| CodeFan | Three of the codes the app creates: a real QR code (it scans as "Barcode Scanner") and a PDF417 card fanned behind a Code 128 label, on a soft sky-to-periwinkle gradient with navy ink | Code 128 label, PDF417 card, QR card |
 | CodeTrio | CodeStack with an Aztec card too, in a softer periwinkle-to-violet blend | Label, Aztec Card, QR Card |
 
 Following Apple's Liquid Glass icon guidance, the layers are solid single-colour shapes. Colour lives in the layer fills (with dark-appearance specialisations) and the glass effects (specular, shadow, translucency, blur) are group settings, so nothing is baked into the artwork. Tinted and clear appearances are derived by the system.

@@ -12,7 +12,7 @@ Concepts:
   * CodeStack   - a QR card behind a barcode label: scan *and* create.
   * PriceTag    - a tilted price tag carrying a barcode.
   * CodeTrio    - CodeStack with an Aztec card too, in softer colours.
-  * CodeFan     - QR, Aztec and barcode cards fanned out, in softer colours.
+  * CodeFan     - QR, PDF417 and Code 128 cards fanned out, in softer colours.
 
 The chosen concept, APP_ICON, is also the app's icon. Pass --app-icon to
 write it to the app target as well.
@@ -399,7 +399,33 @@ def code_trio():
     return doc, svgs
 
 
-# --- 6. Code fan (QR, Aztec and barcode) -------------------------------------
+# --- 6. Code fan (QR, PDF417 and Code 128) -----------------------------------
+
+# A real version 1 QR code (error correction L) for "Barcode Scanner", made with
+# Core Image's CIQRCodeGenerator, the generator the app uses. Quiet zone removed.
+QR_MODULES = [
+    "111111100010101111111",
+    "100000101110101000001",
+    "101110100010001011101",
+    "101110101100101011101",
+    "101110100101001011101",
+    "100000101001101000001",
+    "111111101010101111111",
+    "000000000101100000000",
+    "111110111001110101010",
+    "010100011100000110101",
+    "010000101011100101110",
+    "101100010110010001101",
+    "000010101011010001000",
+    "000000001100000110100",
+    "111111101011111000010",
+    "100000100010010101111",
+    "101110101001001000011",
+    "101110101100000110100",
+    "101110101001111001000",
+    "100000101111110011100",
+    "111111101010101010010",
+]
 
 
 def fan_gradient(top_left, bottom_right):
@@ -409,49 +435,88 @@ def fan_gradient(top_left, bottom_right):
     }
 
 
-def aztec_rings(cx, cy, s):
-    """An Aztec bullseye: nested square rings, a centre dot and a dotted data ring."""
+def square(x, y, s):
+    """A square subpath, so neighbouring modules union into one shape without seams."""
+    return f"M{x:g},{y:g} h{s:g} v{s:g} h{-s:g} Z"
+
+
+def qr_modules(x0, y0, size):
+    """The QR matrix as one path, size pt wide, top-left at (x0, y0)."""
+    n = len(QR_MODULES)
+    m = size / n
+    bleed = 0.4  # overlap so the union has no hairline gaps
+    parts = [square(x0 + c * m - bleed / 2, y0 + r * m - bleed / 2, m + bleed)
+             for r, row in enumerate(QR_MODULES) for c, bit in enumerate(row) if bit == "1"]
+    return f'<path d="{" ".join(parts)}"/>'
+
+
+def pdf417(x0, y0, x1, y1, rows=5, row_gap=7):
+    """A PDF417 symbol: start and stop patterns full height, stacked rows of codewords."""
+    start = [8, 1, 1, 1, 1, 1, 1, 3]  # bar, space, bar, ... in modules (real pattern)
+    stop = [7, 1, 1, 3, 1, 1, 1, 2, 1]
+    # Codeword area: deterministic pseudo-random bar/space runs per row.
+    seed = 7
+    data_rows = []
+    for _ in range(rows):
+        runs = []
+        total = 0
+        while total < 52:
+            seed = (seed * 1103515245 + 12345) % 2**31
+            w = 1 + (seed >> 16) % 4
+            runs.append(w)
+            total += w
+        if len(runs) % 2:  # end on a space so the stop pattern starts with a bar
+            runs.append(1)
+        data_rows.append(runs)
+    width_mod = sum(start) + max(sum(r) for r in data_rows) + sum(stop) + 2
+    u = (x1 - x0) / width_mod
     out = []
-    for half, ring in ((s * 0.5, s * 0.1), (s * 0.3, s * 0.1)):
-        outer = rrect_path(cx - half, cy - half, cx + half, cy + half, half * 0.22)
-        h2 = half - ring
-        hole = rrect_path(cx - h2, cy - h2, cx + h2, cy + h2, h2 * 0.2, cw=False)
-        out.append(f'<path fill-rule="evenodd" d="{outer} {hole}"/>')
-    d = s * 0.1
-    out.append(rrect(cx - d, cy - d, cx + d, cy + d, d * 0.35))
+
+    def draw(runs, x, ya, yb):
+        for i, w in enumerate(runs):
+            if i % 2 == 0:
+                out.append(f'<rect x="{x:g}" y="{ya:g}" width="{w * u:g}" height="{yb - ya:g}"/>')
+            x += w * u
+        return x
+
+    xs = draw(start, x0, y0, y1) + u
+    xe = x1 - sum(stop) * u
+    draw(stop, xe, y0, y1)
+    rh = (y1 - y0 - row_gap * (rows - 1)) / rows
+    span = xe - u - xs
+    for i, runs in enumerate(data_rows):
+        ya = y0 + i * (rh + row_gap)
+        scale = span / sum(runs)
+        x = xs
+        for j, w in enumerate(runs):
+            if j % 2 == 0:
+                out.append(f'<rect x="{x:g}" y="{ya:g}" width="{w * scale:g}" height="{rh:g}"/>')
+            x += w * scale
     return "\n".join(out)
 
 
 def code_fan():
-    # Back left: QR card. Back right: Aztec card. Front: barcode label.
-    cs = 330
-    qcx, qcy, acx, acy = 378, 396, 646, 396
-    q_t, a_t = f"rotate(-12 {qcx} {qcy})", f"rotate(12 {acx} {acy})"
+    # Back left: a QR card. Middle right: a PDF417 card. Front: a Code 128 label.
+    # These are three of the four codes the app's Create tab makes.
+    qcx, qcy, qs = 374, 412, 356
+    q_t = f"rotate(-11 {qcx} {qcy})"
+    qx0, qy0 = qcx - qs / 2, qcy - qs / 2
+    qpad = 42
+    qr = qr_modules(qx0 + qpad, qy0 + qpad, qs - 2 * qpad)
 
-    qx0, qy0 = qcx - cs / 2, qcy - cs / 2
-    pad, fs = 44, 92
-    qr = [finder(qx0 + pad, qy0 + pad, fs),
-          finder(qx0 + cs - pad - fs, qy0 + pad, fs),
-          finder(qx0 + pad, qy0 + cs - pad - fs, fs)]
-    m = 28
-    mx0, my0 = qx0 + cs - pad - 3 * m - 2 * 6, qy0 + cs - pad - 3 * m - 2 * 6
-    for cxm, cym in [(0, 0), (2, 0), (1, 1), (0, 2), (2, 2)]:
-        x, y = mx0 + cxm * (m + 6), my0 + cym * (m + 6)
-        qr.append(rrect(x, y, x + m, y + m, 8))
-    for x, y in [(qcx - m / 2, qy0 + pad + 8), (qx0 + pad + 8, qcy - m / 2)]:
-        qr.append(rrect(x, y, x + m, y + m, 8))
+    pcx, pcy, pw, ph = 656, 432, 366, 270
+    p_t = f"rotate(11 {pcx} {pcy})"
+    px0, py0 = pcx - pw / 2, pcy - ph / 2
+    pdf = pdf417(px0 + 38, py0 + 42, px0 + pw - 38, py0 + ph - 42, rows=4, row_gap=9)
 
-    ax0, ay0 = acx - cs / 2, acy - cs / 2
-    az = aztec_rings(acx, acy, cs * 0.62)
-
-    fx0, fy0, fx1, fy1 = 292, 548, 732, 812
+    fx0, fy0, fx1, fy1 = 302, 566, 722, 820
     widths = [18, 9, 27, 9, 18, 27, 9, 18, 9, 27, 18, 9, 18]
-    bars = barcode(C, fy0 + 56, fy1 - 56, widths, 11, 5)
+    bars = barcode(C, fy0 + 54, fy1 - 54, widths, 11, 5)
 
     svgs = {
         "Bars": svg_doc(bars), "Label": svg_doc(rrect(fx0, fy0, fx1, fy1, 60)),
-        "Aztec": svg_doc(az, a_t), "AztecCard": svg_doc(rrect(ax0, ay0, ax0 + cs, ay0 + cs, 66), a_t),
-        "QR": svg_doc("\n".join(qr), q_t), "QRCard": svg_doc(rrect(qx0, qy0, qx0 + cs, qy0 + cs, 66), q_t),
+        "PDF417": svg_doc(pdf, p_t), "PDFCard": svg_doc(rrect(px0, py0, px0 + pw, py0 + ph, 56), p_t),
+        "QR": svg_doc(qr, q_t), "QRCard": svg_doc(rrect(qx0, qy0, qx0 + qs, qy0 + qs, 60), q_t),
     }
     ink, ink_dark = ("#1F2F6B", 1.0), ("#AFC4FF", 1.0)
     card_dark = "#323849"
@@ -461,22 +526,21 @@ def code_fan():
             {"appearance": "dark", "value": fan_gradient("#232838", "#0B0C14")},
         ],
         [
-            group("Barcode label", [
+            group("Code 128 label", [
                 layer("Bars", ink, ink_dark),
                 layer("Label", (WHITE, 1.0), (card_dark, 1.0)),
             ], shadow="neutral", shadow_opacity=0.5),
-            group("Aztec card", [
-                layer("Aztec", ink, ink_dark),
-                layer("AztecCard", (WHITE, 0.75), (card_dark, 0.8)),
-            ], shadow="neutral", shadow_opacity=0.4, translucency=0.25, blur=0.4),
+            group("PDF417 card", [
+                layer("PDF417", ink, ink_dark),
+                layer("PDFCard", (WHITE, 0.85), (card_dark, 0.85)),
+            ], shadow="neutral", shadow_opacity=0.4, translucency=0.2, blur=0.4),
             group("QR card", [
                 layer("QR", ink, ink_dark),
-                layer("QRCard", (WHITE, 0.6), (card_dark, 0.7)),
-            ], shadow="neutral", shadow_opacity=0.3, translucency=0.35, blur=0.5),
+                layer("QRCard", (WHITE, 0.85), (card_dark, 0.8)),
+            ], shadow="neutral", shadow_opacity=0.3, translucency=0.25, blur=0.5),
         ],
     )
     return doc, svgs
-
 
 CONCEPTS = {
     "Magnifier": magnifier,

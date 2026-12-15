@@ -40,7 +40,7 @@
   ],
   "groups": [
     {
-      "name": "Barcode label",
+      "name": "Code 128 label",
       "layers": [
         {
           "name": "Bars",
@@ -87,11 +87,11 @@
       }
     },
     {
-      "name": "Aztec card",
+      "name": "PDF417 card",
       "layers": [
         {
-          "name": "Aztec",
-          "image-name": "Aztec.svg",
+          "name": "PDF417",
+          "image-name": "PDF417.svg",
           "glass": true,
           "fill-specializations": [
             {
@@ -108,19 +108,19 @@
           ]
         },
         {
-          "name": "AztecCard",
-          "image-name": "AztecCard.svg",
+          "name": "PDFCard",
+          "image-name": "PDFCard.svg",
           "glass": true,
           "fill-specializations": [
             {
               "value": {
-                "solid": "srgb:1.00000,1.00000,1.00000,0.75000"
+                "solid": "srgb:1.00000,1.00000,1.00000,0.85000"
               }
             },
             {
               "appearance": "dark",
               "value": {
-                "solid": "srgb:0.19608,0.21961,0.28627,0.80000"
+                "solid": "srgb:0.19608,0.21961,0.28627,0.85000"
               }
             }
           ]
@@ -134,7 +134,7 @@
       },
       "translucency": {
         "enabled": true,
-        "value": 0.25
+        "value": 0.2
       },
       "blur-material": 0.4
     },
@@ -166,13 +166,13 @@
           "fill-specializations": [
             {
               "value": {
-                "solid": "srgb:1.00000,1.00000,1.00000,0.60000"
+                "solid": "srgb:1.00000,1.00000,1.00000,0.85000"
               }
             },
             {
               "appearance": "dark",
               "value": {
-                "solid": "srgb:0.19608,0.21961,0.28627,0.70000"
+                "solid": "srgb:0.19608,0.21961,0.28627,0.80000"
               }
             }
           ]
@@ -186,7 +186,7 @@
       },
       "translucency": {
         "enabled": true,
-        "value": 0.35
+        "value": 0.25
       },
       "blur-material": 0.5
     }
