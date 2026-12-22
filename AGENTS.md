@@ -71,7 +71,7 @@ xcodebuild test \
 
 ## App icon
 
-The app icon is an Icon Composer document, `Barcode Scanner/AppIcon.icon` (icon.json + SVG layers), which Xcode uses for the Liquid Glass icon. It is the CodeFan concept from `Design/AppIcon/Concepts`. The PNGs in `Assets.xcassets/AppIcon.appiconset` are flattened fallbacks. Both are generated. Edit `Design/AppIcon/Concepts/generate_concepts.py` and regenerate:
+The app icon is an Icon Composer document, `Barcode Scanner/AppIcon.icon` (icon.json + SVG layers), which Xcode uses for the Liquid Glass icon. It is the CodeFanLab concept from `Design/AppIcon/Concepts`. The PNGs in `Assets.xcassets/AppIcon.appiconset` are flattened fallbacks. Both are generated. Edit `Design/AppIcon/Concepts/generate_concepts.py` and regenerate:
 
 ```sh
 python3 Design/AppIcon/Concepts/generate_concepts.py Design/AppIcon/Concepts --app-icon "Barcode Scanner/AppIcon.icon"

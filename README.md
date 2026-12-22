@@ -76,7 +76,7 @@ The round-trip tests (generate a code, then detect it with Vision) need a real d
 
 ## App icon
 
-The icon is a Liquid Glass icon in Icon Composer format (`Barcode Scanner/AppIcon.icon`): a QR code and a PDF417 card fanned behind a Code 128 label, three of the codes the app creates. Xcode renders the glass and the default, dark, tinted and clear appearances from it. The flattened PNGs in `AppIcon.appiconset` are a fallback. `Design/AppIcon/preview.png` shows Icon Composer's renders of all four appearances.
+The icon is a Liquid Glass icon in Icon Composer format (`Barcode Scanner/AppIcon.icon`): a QR code and a PDF417 card fanned behind a Code 128 label, three of the codes the app creates, each encoding "Barcode Lab". Xcode renders the glass and the default, dark, tinted and clear appearances from it. The flattened PNGs in `AppIcon.appiconset` are a fallback. `Design/AppIcon/preview.png` shows Icon Composer's renders of all four appearances.
 
 The icon and the other concepts in `Design/AppIcon/Concepts` are generated, so edit the script (or open the `.icon` in Icon Composer) rather than the files. The fallback PNGs are rendered with Node and the preinstalled Playwright Chromium:
 

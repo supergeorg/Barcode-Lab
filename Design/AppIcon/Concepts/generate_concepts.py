@@ -741,7 +741,7 @@ CONCEPTS = {
 
 
 # The concept the app ships with.
-APP_ICON = "CodeFan"
+APP_ICON = "CodeFanLab"
 
 
 def main():
