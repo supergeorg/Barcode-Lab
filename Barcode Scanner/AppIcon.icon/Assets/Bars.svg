@@ -1,17 +1,47 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
 <g fill="#FFFFFF">
-<rect x="214" y="236" width="30" height="552" rx="8"/>
-<rect x="264" y="236" width="16" height="552" rx="8"/>
-<rect x="300" y="236" width="44" height="552" rx="8"/>
-<rect x="364" y="236" width="16" height="552" rx="8"/>
-<rect x="400" y="236" width="34" height="552" rx="8"/>
-<rect x="454" y="236" width="16" height="552" rx="8"/>
-<rect x="490" y="236" width="44" height="552" rx="8"/>
-<rect x="554" y="236" width="16" height="552" rx="8"/>
-<rect x="590" y="236" width="34" height="552" rx="8"/>
-<rect x="644" y="236" width="16" height="552" rx="8"/>
-<rect x="680" y="236" width="44" height="552" rx="8"/>
-<rect x="744" y="236" width="16" height="552" rx="8"/>
-<rect x="780" y="236" width="30" height="552" rx="8"/>
+<rect x="301.85" y="614" width="5.68462" height="158"/>
+<rect x="309.927" y="614" width="2.99231" height="158"/>
+<rect x="318.004" y="614" width="2.99231" height="158"/>
+<rect x="331.465" y="614" width="2.99231" height="158"/>
+<rect x="342.235" y="614" width="2.99231" height="158"/>
+<rect x="347.619" y="614" width="5.68462" height="158"/>
+<rect x="361.081" y="614" width="2.99231" height="158"/>
+<rect x="369.158" y="614" width="2.99231" height="158"/>
+<rect x="374.542" y="614" width="5.68462" height="158"/>
+<rect x="390.696" y="614" width="2.99231" height="158"/>
+<rect x="398.773" y="614" width="2.99231" height="158"/>
+<rect x="406.85" y="614" width="11.0692" height="158"/>
+<rect x="420.312" y="614" width="2.99231" height="158"/>
+<rect x="433.773" y="614" width="2.99231" height="158"/>
+<rect x="439.158" y="614" width="5.68462" height="158"/>
+<rect x="449.927" y="614" width="2.99231" height="158"/>
+<rect x="460.696" y="614" width="11.0692" height="158"/>
+<rect x="474.158" y="614" width="2.99231" height="158"/>
+<rect x="479.542" y="614" width="2.99231" height="158"/>
+<rect x="493.004" y="614" width="2.99231" height="158"/>
+<rect x="501.081" y="614" width="5.68462" height="158"/>
+<rect x="509.158" y="614" width="2.99231" height="158"/>
+<rect x="514.542" y="614" width="5.68462" height="158"/>
+<rect x="525.312" y="614" width="2.99231" height="158"/>
+<rect x="538.773" y="614" width="5.68462" height="158"/>
+<rect x="546.85" y="614" width="5.68462" height="158"/>
+<rect x="557.619" y="614" width="5.68462" height="158"/>
+<rect x="568.388" y="614" width="2.99231" height="158"/>
+<rect x="579.158" y="614" width="5.68462" height="158"/>
+<rect x="587.235" y="614" width="8.37692" height="158"/>
+<rect x="598.004" y="614" width="2.99231" height="158"/>
+<rect x="606.081" y="614" width="2.99231" height="158"/>
+<rect x="611.465" y="614" width="5.68462" height="158"/>
+<rect x="627.619" y="614" width="2.99231" height="158"/>
+<rect x="635.696" y="614" width="2.99231" height="158"/>
+<rect x="649.158" y="614" width="5.68462" height="158"/>
+<rect x="657.235" y="614" width="8.37692" height="158"/>
+<rect x="670.696" y="614" width="5.68462" height="158"/>
+<rect x="681.465" y="614" width="2.99231" height="158"/>
+<rect x="686.85" y="614" width="5.68462" height="158"/>
+<rect x="700.312" y="614" width="8.37692" height="158"/>
+<rect x="711.081" y="614" width="2.99231" height="158"/>
+<rect x="716.465" y="614" width="5.68462" height="158"/>
 </g>
 </svg>
