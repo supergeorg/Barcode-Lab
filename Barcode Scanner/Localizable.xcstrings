@@ -3049,6 +3049,210 @@
         }
       }
     },
+    "Camera images are only used to read codes and are never saved. Scanned content is shown to you and then forgotten." : {
+      "comment" : "Privacy policy, about the Scan tab.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تُستخدم صور الكاميرا لقراءة الرموز فقط ولا تُحفظ أبدًا. يُعرض المحتوى الممسوح لك ثم يُنسى."
+          }
+        },
+        "bg" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Изображенията от камерата се използват само за четене на кодове и никога не се запазват. Сканираното съдържание ви се показва и след това се забравя."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obraz z fotoaparátu slouží jen ke čtení kódů a nikdy se neukládá. Naskenovaný obsah se vám zobrazí a poté se zapomene."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kamerabilleder bruges kun til at læse koder og gemmes aldrig. Scannet indhold vises til dig og glemmes derefter."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kamerabilder werden nur zum Lesen von Codes verwendet und nie gespeichert. Gescannte Inhalte werden dir angezeigt und danach vergessen."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Οι εικόνες της κάμερας χρησιμοποιούνται μόνο για την ανάγνωση κωδικών και δεν αποθηκεύονται ποτέ. Το σαρωμένο περιεχόμενο εμφανίζεται σε εσάς και μετά διαγράφεται από τη μνήμη."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las imágenes de la cámara solo se usan para leer códigos y nunca se guardan. El contenido escaneado se te muestra y después se olvida."
+          }
+        },
+        "et" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kaamera pilte kasutatakse ainult koodide lugemiseks ja neid ei salvestata kunagi. Skannitud sisu näidatakse sulle ja seejärel unustatakse."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kameran kuvia käytetään vain koodien lukemiseen, eikä niitä koskaan tallenneta. Skannattu sisältö näytetään sinulle ja sitten unohdetaan."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les images de l’appareil photo servent uniquement à lire les codes et ne sont jamais enregistrées. Le contenu scanné vous est montré, puis oublié."
+          }
+        },
+        "ga" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ní úsáidtear íomhánna ón gceamara ach chun cóid a léamh agus ní shábháiltear riamh iad. Taispeántar an t-ábhar scanta duit agus déantar dearmad air ansin."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कैमरे की इमेज का उपयोग केवल कोड पढ़ने के लिए होता है और उन्हें कभी सहेजा नहीं जाता। स्कैन की गई सामग्री आपको दिखाई जाती है और फिर भुला दी जाती है।"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Slike s kamere koriste se samo za čitanje kodova i nikada se ne spremaju. Skenirani sadržaj prikazuje vam se i zatim zaboravlja."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A kamera képeit csak a kódok olvasására használja, és soha nem menti el. A beolvasott tartalmat megjeleníti, majd elfelejti."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le immagini della fotocamera servono solo a leggere i codici e non vengono mai salvate. Il contenuto scansionato ti viene mostrato e poi dimenticato."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "カメラの画像はコードの読み取りにのみ使用され、保存されることはありません。スキャンした内容は表示された後、破棄されます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "카메라 이미지는 코드를 읽는 데만 사용되며 저장되지 않습니다. 스캔한 내용은 화면에 표시된 후 삭제됩니다."
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kameros vaizdai naudojami tik kodams nuskaityti ir niekada neįrašomi. Nuskaitytas turinys jums parodomas ir pamirštamas."
+          }
+        },
+        "lv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kameras attēli tiek izmantoti tikai kodu nolasīšanai un nekad netiek saglabāti. Skenētais saturs tiek jums parādīts un pēc tam aizmirsts."
+          }
+        },
+        "mt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L-immaġnijiet tal-kamera jintużaw biss biex jinqraw il-kodiċijiet u qatt ma jiġu ssejvjati. Il-kontenut skennjat jintwera lilek u mbagħad jintesa."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kamerabilder brukes bare til å lese koder og lagres aldri. Skannet innhold vises til deg og glemmes deretter."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Camerabeelden worden alleen gebruikt om codes te lezen en worden nooit bewaard. Gescande inhoud wordt aan je getoond en daarna vergeten."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obrazy z aparatu służą tylko do odczytu kodów i nigdy nie są zachowywane. Zeskanowana treść jest wyświetlana, a następnie zapominana."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As imagens da câmera são usadas apenas para ler códigos e nunca são salvas. O conteúdo escaneado é mostrado a você e depois esquecido."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As imagens da câmara são usadas apenas para ler códigos e nunca são guardadas. O conteúdo lido é-lhe mostrado e depois esquecido."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Imaginile camerei sunt folosite doar pentru a citi coduri și nu sunt salvate niciodată. Conținutul scanat îți este afișat, apoi este uitat."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obraz z fotoaparátu slúži iba na čítanie kódov a nikdy sa neukladá. Naskenovaný obsah sa vám zobrazí a potom sa zabudne."
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Slike kamere se uporabljajo samo za branje kod in se nikoli ne shranijo. Skenirana vsebina se vam prikaže in nato pozabi."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kamerabilder används bara för att läsa koder och sparas aldrig. Skannat innehåll visas för dig och glöms sedan bort."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kamera görüntüleri yalnızca kodları okumak için kullanılır ve hiçbir zaman kaydedilmez. Taranan içerik size gösterilir ve ardından unutulur."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Зображення з камери використовуються лише для зчитування кодів і ніколи не зберігаються. Відсканований вміст показується вам, а потім забувається."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "相机图像仅用于读取码，绝不会被保存。扫描到的内容会显示给你，随后即被清除。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "相機影像只用於讀取條碼，絕不會儲存。掃描到的內容會顯示給你，隨後即清除。"
+          }
+        }
+      }
+    },
     "Camera unavailable" : {
       "comment" : "Title shown when the camera couldn't start, for example because another app uses it.",
       "extractionState" : "manual",
@@ -4670,6 +4874,210 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "條碼類型"
+          }
+        }
+      }
+    },
+    "Codes you create leave the app only when you copy, share or save them. The app can add images to Photos but can't see your photo library." : {
+      "comment" : "Privacy policy, about the Create tab. Photos is Apple's Photos app.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا تغادر الرموز التي تنشئها التطبيق إلا عندما تنسخها أو تشاركها أو تحفظها. يمكن للتطبيق إضافة صور إلى تطبيق الصور، لكن لا يمكنه رؤية مكتبة الصور."
+          }
+        },
+        "bg" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Създадените от вас кодове напускат приложението само когато ги копирате, споделите или запазите. Приложението може да добавя изображения в Снимки, но не може да вижда фотобиблиотеката ви."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vytvořené kódy opustí aplikaci, jen když je zkopírujete, nasdílíte nebo uložíte. Aplikace může přidávat obrázky do Fotek, ale vaši knihovnu fotek nevidí."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Koder, du opretter, forlader kun appen, når du kopierer, deler eller gemmer dem. Appen kan tilføje billeder i Fotos, men kan ikke se dit fotobibliotek."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Von dir erstellte Codes verlassen die App nur, wenn du sie kopierst, teilst oder sicherst. Die App kann Bilder zu Fotos hinzufügen, deine Fotomediathek aber nicht sehen."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Οι κωδικοί που δημιουργείτε φεύγουν από την εφαρμογή μόνο όταν τους αντιγράφετε, τους κοινοποιείτε ή τους αποθηκεύετε. Η εφαρμογή μπορεί να προσθέτει εικόνες στις Φωτογραφίες, αλλά δεν μπορεί να δει τη βιβλιοθήκη φωτογραφιών σας."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los códigos que creas solo salen de la app cuando los copias, compartes o guardas. La app puede añadir imágenes a Fotos, pero no puede ver tu fototeca."
+          }
+        },
+        "et" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loodud koodid lahkuvad rakendusest ainult siis, kui need kopeerid, jagad või salvestad. Rakendus saab lisada pilte rakendusse Photos, kuid ei näe sinu fototeeki."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Luomasi koodit poistuvat apista vain, kun kopioit, jaat tai tallennat ne. Appi voi lisätä kuvia Kuviin, mutta se ei näe kuvakirjastoasi."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les codes que vous créez ne quittent l’app que lorsque vous les copiez, les partagez ou les enregistrez. L’app peut ajouter des images à Photos, mais ne peut pas voir votre photothèque."
+          }
+        },
+        "ga" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ní fhágann cóid a chruthaíonn tú an aip ach amháin nuair a chóipeálann, a roinneann nó a shábhálann tú iad. Is féidir leis an aip íomhánna a chur le Grianghraif ach ní féidir léi do leabharlann grianghraf a fheiceáil."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आपके बनाए गए कोड ऐप से केवल तभी बाहर जाते हैं जब आप उन्हें कॉपी, शेयर या सेव करते हैं। ऐप तस्वीरें में इमेज जोड़ सकता है, लेकिन आपकी फ़ोटो लाइब्रेरी नहीं देख सकता।"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kodovi koje izradite napuštaju aplikaciju samo kada ih kopirate, podijelite ili spremite. Aplikacija može dodavati slike u Fotografije, ali ne može vidjeti vašu medijateku fotografija."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A létrehozott kódok csak akkor hagyják el az alkalmazást, ha másolja, megosztja vagy menti őket. Az alkalmazás hozzáadhat képeket a Fotókhoz, de nem láthatja a fotókönyvtárát."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I codici che crei escono dall’app solo quando li copi, condividi o salvi. L’app può aggiungere immagini a Foto, ma non può vedere la tua libreria foto."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "作成したコードがアプリの外に出るのは、コピー、共有、または保存したときだけです。アプリは“写真”に画像を追加できますが、写真ライブラリを見ることはできません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "생성한 코드는 복사, 공유 또는 저장할 때만 앱 밖으로 나갑니다. 앱은 사진에 이미지를 추가할 수 있지만 사진 보관함을 볼 수는 없습니다."
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jūsų sukurti kodai palieka programą tik tada, kai juos kopijuojate, bendrinate arba įrašote. Programa gali pridėti vaizdų į „Nuotraukas“, bet nemato jūsų nuotraukų bibliotekos."
+          }
+        },
+        "lv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jūsu izveidotie kodi atstāj lietotni tikai tad, kad tos kopējat, kopīgojat vai saglabājat. Lietotne var pievienot attēlus lietotnei Photos, bet nevar redzēt jūsu fotoattēlu bibliotēku."
+          }
+        },
+        "mt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il-kodiċijiet li toħloq joħorġu mill-app biss meta tikkopjahom, taqsamhom jew tissejvjahom. L-app tista' żżid immaġnijiet f'Photos iżda ma tistax tara l-librerija tar-ritratti tiegħek."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Koder du oppretter, forlater appen bare når du kopierer, deler eller arkiverer dem. Appen kan legge til bilder i Bilder, men kan ikke se bildebiblioteket ditt."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Codes die je maakt, verlaten de app alleen als je ze kopieert, deelt of bewaart. De app kan afbeeldingen aan Foto's toevoegen, maar kan je fotobibliotheek niet bekijken."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utworzone kody opuszczają aplikację tylko wtedy, gdy je skopiujesz, udostępnisz lub zachowasz. Aplikacja może dodawać obrazy do Zdjęć, ale nie widzi biblioteki zdjęć."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os códigos que você cria só saem do app quando você os copia, compartilha ou salva. O app pode adicionar imagens ao Fotos, mas não pode ver sua fototeca."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os códigos que criar só saem da app quando os copia, partilha ou guarda. A app pode adicionar imagens às Fotografias, mas não pode ver a sua fototeca."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Codurile pe care le creezi părăsesc aplicația doar când le copiezi, le partajezi sau le salvezi. Aplicația poate adăuga imagini în Poze, dar nu îți poate vedea biblioteca de poze."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vytvorené kódy opustia aplikáciu, iba keď ich skopírujete, zdieľate alebo uložíte. Aplikácia môže pridávať obrázky do Fotiek, ale vašu knižnicu fotiek nevidí."
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ustvarjene kode zapustijo aplikacijo samo, ko jih kopirate, delite ali shranite. Aplikacija lahko dodaja slike v Fotografije, ne more pa videti vaše knjižnice fotografij."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Koder du skapar lämnar appen bara när du kopierar, delar eller sparar dem. Appen kan lägga till bilder i Bilder men kan inte se ditt bildbibliotek."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oluşturduğunuz kodlar yalnızca kopyaladığınızda, paylaştığınızda veya kaydettiğinizde uygulamadan çıkar. Uygulama Fotoğraflar’a görüntü ekleyebilir ancak fotoğraf arşivinizi göremez."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Створені вами коди залишають програму, лише коли ви їх копіюєте, поширюєте або зберігаєте. Програма може додавати зображення у Фото, але не бачить вашу медіатеку."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你创建的码只有在你拷贝、共享或存储时才会离开此 App。此 App 可以将图像添加到“照片”，但无法查看你的照片图库。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你製作的條碼只有在你拷貝、分享或儲存時才會離開此 App。此 App 可以將影像加入「照片」，但無法查看你的照片圖庫。"
           }
         }
       }
@@ -13002,6 +13410,210 @@
         }
       }
     },
+    "Only your choice of barcode types and the last open tab are stored, on your device." : {
+      "comment" : "Privacy policy, about the settings the app stores.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا يُخزَّن سوى اختيارك لأنواع الرموز الشريطية وآخر علامة تبويب مفتوحة، وذلك على جهازك."
+          }
+        },
+        "bg" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Съхраняват се само избраните от вас видове баркодове и последният отворен раздел, и то на устройството ви."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ukládá se jen váš výběr typů čárových kódů a naposledy otevřený panel, a to ve vašem zařízení."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kun dit valg af stregkodetyper og den senest åbne fane gemmes, og det sker på din enhed."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nur deine Auswahl der Barcodetypen und der zuletzt geöffnete Tab werden gespeichert, und zwar auf deinem Gerät."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Αποθηκεύονται μόνο οι τύποι γραμμωτών κωδικών που επιλέξατε και η τελευταία ανοιχτή καρτέλα, στη συσκευή σας."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo se guardan los tipos de código de barras que eliges y la última pestaña abierta, en tu dispositivo."
+          }
+        },
+        "et" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salvestatakse ainult sinu valitud ribakoodi tüübid ja viimati avatud vahekaart ning seda sinu seadmes."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vain valitsemasi viivakoodityypit ja viimeksi avattu välilehti tallennetaan, ja ne tallennetaan laitteellesi."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seuls les types de codes-barres choisis et le dernier onglet ouvert sont enregistrés, sur votre appareil."
+          }
+        },
+        "ga" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ní stóráiltear ach na cineálacha barrachóid a roghnaigh tú agus an cluaisín deireanach a bhí oscailte, ar do ghléas."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "केवल आपके चुने हुए बारकोड प्रकार और पिछला खुला टैब आपके डिवाइस पर संग्रहित किए जाते हैं।"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pohranjuju se samo odabrane vrste crtičnih kodova i zadnja otvorena kartica, i to na vašem uređaju."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Csak a kiválasztott vonalkódtípusokat és az utoljára megnyitott lapot tárolja, az Ön eszközén."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vengono memorizzati solo i tipi di codice a barre scelti e l’ultimo pannello aperto, sul tuo dispositivo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保存されるのは、選択したバーコードの種類と最後に開いたタブだけで、保存先はデバイス上です。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "선택한 바코드 유형과 마지막으로 연 탭만 기기에 저장됩니다."
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saugomi tik jūsų pasirinkti brūkšninių kodų tipai ir paskutinis atidarytas skirtukas, ir tik jūsų įrenginyje."
+          }
+        },
+        "lv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tiek saglabāti tikai jūsu izvēlētie svītrkodu veidi un pēdējā atvērtā cilne, un tas notiek jūsu ierīcē."
+          }
+        },
+        "mt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jinħażnu biss it-tipi ta' barcode li tagħżel u l-aħħar tab miftuħa, fuq it-tagħmir tiegħek."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bare valget ditt av strekkodetyper og den sist åpne fanen lagres, og det skjer på enheten din."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alleen je gekozen barcodetypen en het laatst geopende tabblad worden bewaard, op je apparaat."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Na urządzeniu przechowywane są tylko wybrane typy kodów kreskowych i ostatnio otwarta karta."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Somente os tipos de código de barras escolhidos e a última aba aberta são armazenados, no seu dispositivo."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apenas os tipos de código de barras escolhidos e o último separador aberto são guardados, no seu dispositivo."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sunt stocate doar tipurile de coduri de bare alese și ultima filă deschisă, pe dispozitivul tău."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ukladá sa iba váš výber typov čiarových kódov a naposledy otvorený panel, a to vo vašom zariadení."
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shranijo se samo izbrane vrste črtnih kod in nazadnje odprti zavihek, in sicer v vaši napravi."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bara ditt val av streckkodstyper och den senast öppna fliken lagras, på din enhet."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yalnızca barkod türü seçiminiz ve son açılan sekme, aygıtınızda saklanır."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Зберігаються лише вибрані типи штрихкодів і остання відкрита вкладка, і тільки на вашому пристрої."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "只有你选择的条形码类型和上次打开的标签页会存储在你的设备上。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "只有你選擇的條碼類型和上次開啟的標籤頁會儲存在你的裝置上。"
+          }
+        }
+      }
+    },
     "Open Settings" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -13607,6 +14219,210 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "預覽"
+          }
+        }
+      }
+    },
+    "Privacy policy" : {
+      "comment" : "Title of the in-app privacy policy and the row that opens it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "سياسة الخصوصية"
+          }
+        },
+        "bg" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Политика за поверителност"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zásady ochrany soukromí"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Privatlivspolitik"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Datenschutzerklärung"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Πολιτική απορρήτου"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Política de privacidad"
+          }
+        },
+        "et" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Privaatsuspoliitika"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tietosuojakäytäntö"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Politique de confidentialité"
+          }
+        },
+        "ga" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Polasaí príobháideachais"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "गोपनीयता नीति"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pravila privatnosti"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adatvédelmi szabályzat"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Informativa sulla privacy"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "プライバシーポリシー"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "개인정보 처리방침"
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Privatumo politika"
+          }
+        },
+        "lv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Privātuma politika"
+          }
+        },
+        "mt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Politika tal-privatezza"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Personvernerklæring"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Privacybeleid"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Polityka prywatności"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Política de privacidade"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Política de privacidade"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Politica de confidențialitate"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zásady ochrany súkromia"
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pravilnik o zasebnosti"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Integritetspolicy"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gizlilik politikası"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Політика конфіденційності"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "隐私政策"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "隱私權政策"
           }
         }
       }
@@ -17882,6 +18698,210 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "此條碼沒有文字內容。其原始位元組顯示於下方。"
+          }
+        }
+      }
+    },
+    "This app collects no data. It works entirely on your device and never connects to the internet." : {
+      "comment" : "Privacy policy, introduction.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا يجمع هذا التطبيق أي بيانات. يعمل بالكامل على جهازك ولا يتصل بالإنترنت أبدًا."
+          }
+        },
+        "bg" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Това приложение не събира данни. То работи изцяло на устройството ви и никога не се свързва с интернет."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tato aplikace neshromažďuje žádná data. Funguje výhradně ve vašem zařízení a nikdy se nepřipojuje k internetu."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Denne app indsamler ingen data. Den fungerer udelukkende på din enhed og opretter aldrig forbindelse til internettet."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese App erfasst keine Daten. Sie arbeitet vollständig auf deinem Gerät und stellt nie eine Verbindung zum Internet her."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Αυτή η εφαρμογή δεν συλλέγει δεδομένα. Λειτουργεί εξ ολοκλήρου στη συσκευή σας και δεν συνδέεται ποτέ στο διαδίκτυο."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta app no recopila ningún dato. Funciona por completo en tu dispositivo y nunca se conecta a internet."
+          }
+        },
+        "et" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "See rakendus ei kogu andmeid. See töötab täielikult sinu seadmes ega loo kunagi internetiühendust."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tämä appi ei kerää tietoja. Se toimii kokonaan laitteellasi eikä koskaan muodosta yhteyttä internetiin."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette app ne collecte aucune donnée. Elle fonctionne entièrement sur votre appareil et ne se connecte jamais à Internet."
+          }
+        },
+        "ga" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ní bhailíonn an aip seo aon sonraí. Oibríonn sí go hiomlán ar do ghléas agus ní nascann sí leis an idirlíon riamh."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "यह ऐप कोई डेटा इकट्ठा नहीं करता। यह पूरी तरह आपके डिवाइस पर काम करता है और कभी इंटरनेट से कनेक्ट नहीं होता।"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ova aplikacija ne prikuplja podatke. Radi u potpunosti na vašem uređaju i nikada se ne povezuje s internetom."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ez az alkalmazás nem gyűjt adatokat. Teljes egészében az eszközén működik, és soha nem csatlakozik az internethez."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questa app non raccoglie dati. Funziona interamente sul tuo dispositivo e non si connette mai a internet."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このアプリはデータを一切収集しません。すべてデバイス上で動作し、インターネットに接続することはありません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 앱은 데이터를 수집하지 않습니다. 모든 기능은 기기에서만 작동하며 인터넷에 연결하지 않습니다."
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ši programa nerenka jokių duomenų. Ji veikia tik jūsų įrenginyje ir niekada nesijungia prie interneto."
+          }
+        },
+        "lv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Šī lietotne nevāc datus. Tā darbojas tikai jūsu ierīcē un nekad neveido savienojumu ar internetu."
+          }
+        },
+        "mt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Din l-app ma tiġbor l-ebda data. Taħdem kompletament fuq it-tagħmir tiegħek u qatt ma tikkonnettja mal-internet."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Denne appen samler ikke inn data. Den fungerer kun på enheten din og kobler seg aldri til internett."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deze app verzamelt geen gegevens. De app werkt volledig op je apparaat en maakt nooit verbinding met internet."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ta aplikacja nie zbiera żadnych danych. Działa wyłącznie na urządzeniu i nigdy nie łączy się z internetem."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este app não coleta nenhum dado. Ele funciona inteiramente no seu dispositivo e nunca se conecta à internet."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta app não recolhe quaisquer dados. Funciona inteiramente no seu dispositivo e nunca se liga à internet."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Această aplicație nu colectează date. Funcționează în întregime pe dispozitivul tău și nu se conectează niciodată la internet."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Táto aplikácia nezhromažďuje žiadne dáta. Funguje výhradne vo vašom zariadení a nikdy sa nepripája na internet."
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ta aplikacija ne zbira podatkov. V celoti deluje v vaši napravi in se nikoli ne poveže z internetom."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Den här appen samlar inte in några data. Den fungerar helt på din enhet och ansluter aldrig till internet."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu uygulama hiçbir veri toplamaz. Tamamen aygıtınızda çalışır ve internete hiçbir zaman bağlanmaz."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ця програма не збирає жодних даних. Вона працює виключно на вашому пристрої й ніколи не підключається до інтернету."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此 App 不收集任何数据。它完全在你的设备上运行，绝不会连接互联网。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此 App 不會收集任何資料。它完全在你的裝置上運作，絕不會連接網際網路。"
           }
         }
       }

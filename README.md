@@ -54,7 +54,17 @@ xcodebuild test \
   -destination "platform=iOS,name=<your device>"
 ```
 
-The round-trip tests (generate a code, then detect it with Vision) need a real device. In the Simulator, the pure logic tests pass but the Vision-based ones fail.
+The round-trip tests (generate a code, then detect it with Vision) are skipped in the Simulator. They run on a real device, or on an Apple silicon Mac:
+
+```sh
+xcodebuild test \
+  -project "Barcode Scanner.xcodeproj" \
+  -scheme "Barcode Scanner" \
+  -destination "platform=macOS,arch=arm64,variant=Designed for iPad" \
+  -only-testing:"Barcode ScannerTests"
+```
+
+UI tests live in `Barcode ScannerUITests/` and run in the Simulator, on iPhone and iPad.
 
 ## Project layout
 
@@ -69,9 +79,11 @@ The round-trip tests (generate a code, then detect it with Vision) need a real d
 | `Barcode Scanner/ScanDetailView.swift` | Detail sheet shown after a scan |
 | `Barcode Scanner/CodeType.swift` | Supported symbologies, their names and categories, and scanner settings |
 | `Barcode Scanner/SettingsView.swift` | Barcode type toggles |
+| `Barcode Scanner/PrivacyPolicyView.swift` | Privacy policy, opened from the end of the barcode types list |
 | `Barcode Scanner/Torch.swift` | Torch control, off the main thread |
 | `Barcode Scanner/CreateView.swift` | Create tab |
 | `Barcode Scanner/BarcodeGenerator.swift` | Core Image code generation |
+| `AppStore/` | Listing text, privacy and support pages, and the release guide |
 | `Design/AppIcon/Concepts/generate_concepts.py` | Source script for the app icon and the icon concepts |
 
 ## App icon

@@ -26,10 +26,12 @@ struct RootView: View {
                 ScanView()
                     .tint(.accentColor)
             }
+            .accessibilityIdentifier("scanTab")
             Tab("Create", systemImage: "qrcode", value: AppTab.create) {
                 CreateView()
                     .tint(.accentColor)
             }
+            .accessibilityIdentifier("createTab")
         }
         // A neutral, high-contrast selected tab: the bar floats over the live camera,
         // where a coloured tint is hard to read. Tab content keeps the accent colour.

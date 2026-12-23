@@ -7,7 +7,7 @@
 
 import SwiftUI
 
-/// Lets the user choose which barcode types the scanner recognises.
+/// Lets the user choose which barcode types the scanner recognises, and links to the privacy policy.
 struct SettingsView: View {
     @Environment(\.dismiss) private var dismiss
     @AppStorage(ScannerSettings.disabledCodeTypesKey) private var disabledStorage: String = ""
@@ -37,6 +37,10 @@ struct SettingsView: View {
                         Text("Greyed-out types can't be read on this device.")
                     }
                 }
+            }
+
+            Section {
+                NavigationLink("Privacy policy") { PrivacyPolicyView() }
             }
         }
         .navigationTitle("Barcode types")
