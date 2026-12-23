@@ -44,18 +44,6 @@ struct ScanResult: Identifiable, Sendable {
         }.joined(separator: "\n")
     }
 
-    init(observation: VNBarcodeObservation) {
-        payload = observation.payloadStringValue
-        payloadData = observation.payloadData
-        symbology = observation.symbology
-        confidence = observation.confidence
-        isGS1 = observation.isGS1DataCarrier
-        isColorInverted = observation.isColorInverted
-        supplementalPayload = observation.supplementalPayloadString
-        supplementalCompositeType = Self.describe(observation.supplementalCompositeType)
-        structure = Self.structure(of: observation.barcodeDescriptor)
-    }
-
     static func structure(of descriptor: CIBarcodeDescriptor?) -> [Detail] {
         switch descriptor {
         case let qr as CIQRCodeDescriptor:
@@ -118,7 +106,7 @@ struct ScanResult: Identifiable, Sendable {
         }
     }
 
-    private static func describe(_ type: VNBarcodeCompositeType) -> String? {
+    fileprivate static func describe(_ type: VNBarcodeCompositeType) -> String? {
         switch type {
         case .none: nil
         case .linked: String(localized: "Linked")
@@ -127,5 +115,20 @@ struct ScanResult: Identifiable, Sendable {
         case .gs1TypeC: "GS1 Composite C"
         @unknown default: String(localized: "Unknown")
         }
+    }
+}
+
+// In an extension, so the struct keeps its memberwise initializer.
+extension ScanResult {
+    init(observation: VNBarcodeObservation) {
+        payload = observation.payloadStringValue
+        payloadData = observation.payloadData
+        symbology = observation.symbology
+        confidence = observation.confidence
+        isGS1 = observation.isGS1DataCarrier
+        isColorInverted = observation.isColorInverted
+        supplementalPayload = observation.supplementalPayloadString
+        supplementalCompositeType = Self.describe(observation.supplementalCompositeType)
+        structure = Self.structure(of: observation.barcodeDescriptor)
     }
 }

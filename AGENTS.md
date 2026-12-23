@@ -67,7 +67,8 @@ xcodebuild test \
 ```
 
 - Tests use **Swift Testing** (`import Testing`, `@Test`, `#expect`), not XCTest. Unit tests live in `Barcode ScannerTests/`, UI tests in `Barcode ScannerUITests/`.
-- Vision and `DataScannerViewController` don't work in the Simulator. The `generatedCodeScansBack` and `scannedQRReportsStructure` tests fail there; that's expected. Run them on a device before merging changes to `BarcodeGenerator` or `ScanResult`.
+- Vision and `DataScannerViewController` don't work in the Simulator, so `generatedCodeScansBack` and `scannedQRReportsStructure` are skipped there. Before merging changes to `BarcodeGenerator` or `ScanResult`, run them on a device or on an Apple silicon Mac with `-destination "platform=macOS,arch=arm64,variant=Designed for iPad" -only-testing:"Barcode ScannerTests"`.
+- In UI tests, find tabs with `app.buttons["scanTab"]` and `app.buttons["createTab"]`. The iPad's floating tab bar isn't a `tabBars` element.
 - Building needs macOS and Xcode. In a Linux or cloud environment you can't compile or run tests; say so in your PR instead of claiming the change was tested.
 - When you add a generator type or a symbology, add it to the round-trip test arguments and to `CodeTypeTests` expectations.
 
@@ -84,6 +85,10 @@ node Design/AppIcon/Concepts/render_previews.js Design/AppIcon/Concepts /tmp/ico
 - Keep layers flat single-colour shapes. Colour goes in layer fills, glass effects in group settings; don't bake in shadows, highlights or blur.
 - The scripts are design tools, not part of the app, so they are the one place outside Apple frameworks. The Python script needs only the standard library; the preview script needs Playwright.
 - Verify icon changes with Icon Composer renders (Default, Dark, TintedDark, ClearLight) on a Mac before merging.
+
+## App Store
+
+`AppStore/` holds the listing text and the release guide. `PRIVACY.md` and `SUPPORT.md` are the public pages the App Store links to, so don't move or rename them. When behaviour or stored data changes, update the listing, `PRIVACY.md` and `PrivacyPolicyView.swift` together: App Review compares them.
 
 ## Pull requests
 

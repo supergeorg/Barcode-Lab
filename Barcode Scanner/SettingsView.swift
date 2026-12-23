@@ -7,7 +7,7 @@
 
 import SwiftUI
 
-/// Lets the user choose which barcode types the scanner recognises.
+/// Lets the user choose which barcode types the scanner recognises, and links to the About screen.
 struct SettingsView: View {
     @Environment(\.dismiss) private var dismiss
     @AppStorage(ScannerSettings.disabledCodeTypesKey) private var disabledStorage: String = ""
@@ -19,6 +19,8 @@ struct SettingsView: View {
             Section {
                 Button("Enable all") { disabledStorage = "" }
                     .disabled(disabled.isEmpty)
+                Button("Disable all") { disabledStorage = ScannerSettings.encode(Set(CodeType.allCases)) }
+                    .disabled(disabled.count == CodeType.allCases.count)
             } footer: {
                 Text("Turning off types you don't need makes scanning faster and avoids false matches.")
             }
@@ -37,6 +39,10 @@ struct SettingsView: View {
                         Text("Greyed-out types can't be read on this device.")
                     }
                 }
+            }
+
+            Section {
+                NavigationLink("About") { AboutView() }
             }
         }
         .navigationTitle("Barcode types")

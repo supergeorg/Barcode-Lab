@@ -33,7 +33,10 @@ struct ScanView: View {
 
     /// The torch only helps when the live scanner is on screen.
     private var canUseTorch: Bool {
-        Torch.isAvailable && cameraAccess == .authorized && DataScannerViewController.isSupported && !isCameraUnavailable
+        #if DEBUG && targetEnvironment(simulator)
+            if ScannerDemo.isActive { return true }
+        #endif
+        return Torch.isAvailable && cameraAccess == .authorized && DataScannerViewController.isSupported && !isCameraUnavailable
     }
 
     var body: some View {
@@ -45,6 +48,7 @@ struct ScanView: View {
                     ToolbarItem(placement: .topBarLeading) {
                         Button("Barcode types", systemImage: "slider.horizontal.3") { showSettings = true }
                             .matchedTransitionSource(id: "settings", in: settingsTransition)
+                            .accessibilityIdentifier("barcodeTypes")
                     }
                     if canUseTorch {
                         ToolbarItem(placement: .topBarTrailing) {
@@ -69,7 +73,10 @@ struct ScanView: View {
                 }
                 // The system turns the torch off in the background; show what's really lit on return.
                 .onChange(of: scenePhase) { _, phase in
-                    if phase == .active { Task { await torch.refresh() } }
+                    guard phase == .active else { return }
+                    // Whatever took the camera, such as a call, may be over by now.
+                    if isCameraUnavailable { restartScanner() }
+                    Task { await torch.refresh() }
                 }
                 .task {
                     // Don't ask for the camera on devices that can't scan anyway.
@@ -84,6 +91,12 @@ struct ScanView: View {
                     if torch.isOn || torch.isSwitching { Task { await torch.set(on: false) } }
                 }
         }
+    }
+
+    /// Builds a fresh scanner after the camera was unavailable.
+    private func restartScanner() {
+        isCameraUnavailable = false
+        scannerGeneration += 1
     }
 
     /// Clearly shows the torch state: a filled yellow button while it's on.
@@ -114,6 +127,19 @@ struct ScanView: View {
 
     @ViewBuilder
     private var content: some View {
+        #if DEBUG && targetEnvironment(simulator)
+            if ScannerDemo.isActive {
+                DemoCameraView { result = ScannerDemo.result }
+            } else {
+                liveContent
+            }
+        #else
+            liveContent
+        #endif
+    }
+
+    @ViewBuilder
+    private var liveContent: some View {
         if !DataScannerViewController.isSupported {
             ContentUnavailableView(
                 "Scanning not supported",
@@ -155,10 +181,7 @@ struct ScanView: View {
             } description: {
                 Text("The camera couldn't start. Close other apps that use the camera, then try again.")
             } actions: {
-                Button("Try again") {
-                    isCameraUnavailable = false
-                    scannerGeneration += 1
-                }
+                Button("Try again") { restartScanner() }
             }
         } else {
             CodeScannerView(

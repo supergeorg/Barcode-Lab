@@ -15,6 +15,7 @@ struct CreateView: View {
     @State private var creator = CodeCreator()
     @FocusState private var isEditing: Bool
     @Environment(\.openURL) private var openURL
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
         NavigationStack {
@@ -41,9 +42,14 @@ struct CreateView: View {
                 } header: {
                     Text("Content")
                 } footer: {
-                    HStack(alignment: .top) {
+                    // Side by side, the largest text sizes leave only a word per line.
+                    let layout =
+                        dynamicTypeSize.isAccessibilitySize
+                        ? AnyLayout(VStackLayout(alignment: .leading))
+                        : AnyLayout(HStackLayout(alignment: .top))
+                    layout {
                         Text(creator.request.type.hint)
-                        Spacer()
+                            .frame(maxWidth: .infinity, alignment: .leading)
                         Text(creator.request.text.utf8.count.byteCountText)
                             .monospacedDigit()
                     }
@@ -65,9 +71,13 @@ struct CreateView: View {
             .navigationBarTitleDisplayMode(.inline)
             .scrollDismissesKeyboard(.interactively)
             .toolbar {
-                ToolbarItemGroup(placement: .keyboard) {
-                    Spacer()
-                    Button("Done") { isEditing = false }
+                // In the navigation bar because a keyboard toolbar sometimes doesn't
+                // appear the first time the field gets focus.
+                if isEditing {
+                    ToolbarItem(placement: .confirmationAction) {
+                        Button("Done") { isEditing = false }
+                            .accessibilityIdentifier("createDone")
+                    }
                 }
             }
             .task(id: creator.request) {

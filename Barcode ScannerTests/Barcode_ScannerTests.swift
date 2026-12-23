@@ -174,6 +174,18 @@ struct CodeCreatorTests {
     }
 }
 
+struct AppNameTests {
+    /// A string catalog entry without a value shows its key as the app's name.
+    @Test func appNameIsTheSameInEveryLanguage() throws {
+        for language in Bundle.main.localizations {
+            guard let path = Bundle.main.path(forResource: "InfoPlist", ofType: "strings", inDirectory: nil, forLocalization: language) else { continue }
+            let strings = try #require(NSDictionary(contentsOfFile: path))
+            let name = strings["CFBundleDisplayName"] as? String
+            #expect(name == "Barcode Lab", "\(language)")
+        }
+    }
+}
+
 /// Where the tests run, for skipping the ones that need real hardware.
 nonisolated enum TestEnvironment {
     static var isSimulator: Bool {
