@@ -444,6 +444,7 @@
 				DEVELOPMENT_TEAM = 5F87Z29RSW;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = "Barcode Lab";
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_NSCameraUsageDescription = "The camera is used to read barcodes. Images never leave your device.";
 				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "Barcodes you create can be saved to your photo library.";
@@ -479,6 +480,7 @@
 				DEVELOPMENT_TEAM = 5F87Z29RSW;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = "Barcode Lab";
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_NSCameraUsageDescription = "The camera is used to read barcodes. Images never leave your device.";
 				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "Barcodes you create can be saved to your photo library.";
