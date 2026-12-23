@@ -22,4 +22,4 @@ You can withdraw camera and photo access at any time in the Settings app.
 
 ## Contact
 
-Ask questions about this policy in [GitHub issues](https://github.com/supergeorg/Barcode-Scanner/issues). Issues are public, so don't include personal information.
+Ask questions about this policy in [GitHub issues](https://github.com/supergeorg/Barcode-Lab/issues). Issues are public, so don't include personal information.

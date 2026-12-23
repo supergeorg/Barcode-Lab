@@ -14,6 +14,6 @@ Allow adding photos in the Settings app, under Barcode Lab.
 
 ## Contact
 
-[Open an issue on GitHub](https://github.com/supergeorg/Barcode-Scanner/issues). Issues are public, so don't include personal information or codes with private content.
+[Open an issue on GitHub](https://github.com/supergeorg/Barcode-Lab/issues). Issues are public, so don't include personal information or codes with private content.
 
 [Privacy policy](PRIVACY.md)

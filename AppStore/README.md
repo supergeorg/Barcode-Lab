@@ -8,8 +8,8 @@ Everything App Store Connect asks for, ready to copy. None of this is part of th
 
 The two required links point to files in this public repository. They work once the files are on `main`, and the repository has to stay public:
 
-- **Privacy Policy URL:** https://github.com/supergeorg/Barcode-Scanner/blob/main/PRIVACY.md
-- **Support URL:** https://github.com/supergeorg/Barcode-Scanner/blob/main/SUPPORT.md
+- **Privacy Policy URL:** https://github.com/supergeorg/Barcode-Lab/blob/main/PRIVACY.md
+- **Support URL:** https://github.com/supergeorg/Barcode-Lab/blob/main/SUPPORT.md
 
 ## Answers for App Store Connect
 
