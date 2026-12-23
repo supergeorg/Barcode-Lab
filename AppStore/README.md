@@ -5,10 +5,11 @@ Everything App Store Connect asks for, ready to copy. None of this is part of th
 | File | Use |
 | --- | --- |
 | `listing-en.md`, `listing-de.md` | Name, subtitle, keywords and description |
-| `web/privacy.html` | Page for the required Privacy Policy URL |
-| `web/support.html` | Page for the required Support URL |
 
-Replace `CONTACT_EMAIL` in both pages, then host them at a public HTTPS address. This repository is private, so a link into it doesn't work.
+The two required links point to files in this public repository. They work once the files are on `main`, and the repository has to stay public:
+
+- **Privacy Policy URL:** https://github.com/supergeorg/Barcode-Scanner/blob/main/PRIVACY.md
+- **Support URL:** https://github.com/supergeorg/Barcode-Scanner/blob/main/SUPPORT.md
 
 ## Answers for App Store Connect
 
@@ -26,11 +27,11 @@ Replace `CONTACT_EMAIL` in both pages, then host them at a public HTTPS address.
 
 **Notes for App Review:**
 
-> No account or internet connection is needed. To try the Scan tab, point the camera at any barcode, or create a code in the Create tab on one device and scan it with another. The Scan tab needs a real iPhone or iPad with a camera. The privacy policy is in the app under Scan > Barcode types (top left) > Privacy policy.
+> No account or internet connection is needed. To try the Scan tab, point the camera at any barcode, or create a code in the Create tab on one device and scan it with another. The Scan tab needs a real iPhone or iPad with a camera. The privacy policy is in the app under Scan > Barcode types (top left) > About > Privacy policy.
 
 ## Screenshots
 
-Apple needs one set for iPhone and one for the 13-inch iPad. This captures the Create tab and the barcode types in the Simulator:
+Apple needs one set for iPhone and one for the 13-inch iPad. This captures the Scan tab, a scan result, the Create tab and the barcode types in the Simulator:
 
 ```sh
 TEST_RUNNER_APP_STORE_SCREENSHOTS=1 xcodebuild test \
@@ -42,9 +43,9 @@ TEST_RUNNER_APP_STORE_SCREENSHOTS=1 xcodebuild test \
 xcrun xcresulttool export attachments --path screenshots.xcresult --output-path screenshots
 ```
 
-For another language, add `TEST_RUNNER_APP_STORE_LANGUAGE=de-DE` in front. The iPad pictures show the app's name in the status bar, so capture them after the name is final.
+For another language, add `TEST_RUNNER_APP_STORE_LANGUAGE=de-DE` in front.
 
-The Simulator has no camera. Take the pictures of live scanning and of a scan result on a device, and put them first: they show what the app is mainly for.
+The Simulator has no camera, so the Scan tab shows a drawn parcel from `ScannerDemo.swift` instead. That code is only compiled into debug builds for the Simulator. The result on screen is what Vision reports for the same code.
 
 ## Before uploading
 

@@ -1,6 +1,6 @@
 # App Store listing: English (U.S.)
 
-**Name** (30 characters at most): Barcode Lab — see pull request 9, which changes the name in the app to match
+**Name** (30 characters at most): Barcode Lab
 
 **Subtitle** (30): Check and create barcodes
 

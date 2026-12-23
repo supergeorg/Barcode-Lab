@@ -33,7 +33,10 @@ struct ScanView: View {
 
     /// The torch only helps when the live scanner is on screen.
     private var canUseTorch: Bool {
-        Torch.isAvailable && cameraAccess == .authorized && DataScannerViewController.isSupported && !isCameraUnavailable
+        #if DEBUG && targetEnvironment(simulator)
+            if ScannerDemo.isActive { return true }
+        #endif
+        return Torch.isAvailable && cameraAccess == .authorized && DataScannerViewController.isSupported && !isCameraUnavailable
     }
 
     var body: some View {
@@ -124,6 +127,19 @@ struct ScanView: View {
 
     @ViewBuilder
     private var content: some View {
+        #if DEBUG && targetEnvironment(simulator)
+            if ScannerDemo.isActive {
+                DemoCameraView { result = ScannerDemo.result }
+            } else {
+                liveContent
+            }
+        #else
+            liveContent
+        #endif
+    }
+
+    @ViewBuilder
+    private var liveContent: some View {
         if !DataScannerViewController.isSupported {
             ContentUnavailableView(
                 "Scanning not supported",

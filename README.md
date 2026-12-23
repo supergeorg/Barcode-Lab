@@ -33,7 +33,7 @@ A small iOS app for reading and creating barcodes. It runs entirely on the devic
 - Name: **Barcode Lab** (a brand name, the same in every language)
 - Subtitle: **Check and create barcodes** (25 of 30 characters)
 
-The repo holds no App Store metadata, so set the subtitle in App Store Connect. The Xcode project, target, scheme, folders and bundle identifier (`georgmeissner.Barcode-Scanner`) keep the old "Barcode Scanner" name; only the name shown on the Home Screen (`CFBundleDisplayName`) changed.
+The rest of the listing is in `AppStore/`; copy it into App Store Connect by hand. The Xcode project, target, scheme, folders and bundle identifier (`georgmeissner.Barcode-Scanner`) keep the old "Barcode Scanner" name; only the name shown on the Home Screen (`CFBundleDisplayName`) changed.
 
 ## Requirements
 
@@ -86,11 +86,14 @@ UI tests live in `Barcode ScannerUITests/` and run in the Simulator, on iPhone a
 | `Barcode Scanner/ScanDetailView.swift` | Detail sheet shown after a scan |
 | `Barcode Scanner/CodeType.swift` | Supported symbologies, their names and categories, and scanner settings |
 | `Barcode Scanner/SettingsView.swift` | Barcode type toggles |
-| `Barcode Scanner/PrivacyPolicyView.swift` | Privacy policy, opened from the end of the barcode types list |
+| `Barcode Scanner/PrivacyPolicyView.swift` | Privacy policy, opened from About |
+| `Barcode Scanner/AboutView.swift` | Name, version and privacy policy, opened from the end of the barcode types list |
 | `Barcode Scanner/Torch.swift` | Torch control, off the main thread |
 | `Barcode Scanner/CreateView.swift` | Create tab |
 | `Barcode Scanner/BarcodeGenerator.swift` | Core Image code generation |
-| `AppStore/` | Listing text, privacy and support pages, and the release guide |
+| `AppStore/` | Listing text and the release guide |
+| `PRIVACY.md`, `SUPPORT.md` | Public pages the App Store links to |
+| `Barcode Scanner/ScannerDemo.swift` | Drawn camera scene for screenshots, only in Simulator debug builds |
 | `Design/AppIcon/Concepts/generate_concepts.py` | Source script for the app icon and the icon concepts |
 
 ## App icon

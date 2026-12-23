@@ -10,7 +10,7 @@ import SwiftUI
 /// The privacy policy, built in so it can be read without a network connection.
 ///
 /// App Review requires the policy inside the app as well as on the App Store page
-/// (guideline 5.1.1). Keep it in step with `AppStore/web/privacy.html`.
+/// (guideline 5.1.1). Keep it in step with `PRIVACY.md`.
 struct PrivacyPolicyView: View {
     var body: some View {
         List {

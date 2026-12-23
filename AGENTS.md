@@ -88,7 +88,7 @@ node Design/AppIcon/Concepts/render_previews.js Design/AppIcon/Concepts /tmp/ico
 
 ## App Store
 
-`AppStore/` holds the listing text, the privacy and support pages, and the release guide. When behaviour or stored data changes, update the listing, `AppStore/web/privacy.html` and `PrivacyPolicyView.swift` together: App Review compares them.
+`AppStore/` holds the listing text and the release guide. `PRIVACY.md` and `SUPPORT.md` are the public pages the App Store links to, so don't move or rename them. When behaviour or stored data changes, update the listing, `PRIVACY.md` and `PrivacyPolicyView.swift` together: App Review compares them.
 
 ## Pull requests
 

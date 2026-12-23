@@ -71,10 +71,13 @@ struct CreateView: View {
             .navigationBarTitleDisplayMode(.inline)
             .scrollDismissesKeyboard(.interactively)
             .toolbar {
-                ToolbarItemGroup(placement: .keyboard) {
-                    Spacer()
-                    Button("Done") { isEditing = false }
-                        .accessibilityIdentifier("createDone")
+                // In the navigation bar because a keyboard toolbar sometimes doesn't
+                // appear the first time the field gets focus.
+                if isEditing {
+                    ToolbarItem(placement: .confirmationAction) {
+                        Button("Done") { isEditing = false }
+                            .accessibilityIdentifier("createDone")
+                    }
                 }
             }
             .task(id: creator.request) {

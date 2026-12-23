@@ -12,7 +12,7 @@ import XCTest
 /// Skipped unless `APP_STORE_SCREENSHOTS` is set, because it checks nothing.
 /// `APP_STORE_LANGUAGE` picks the language, for example `de-DE`; the default is `en-US`.
 /// `AppStore/README.md` has the commands. The Simulator has no camera, so the
-/// live scanner and a scan result have to be captured on a device.
+/// Scan tab shows the drawn scene from `ScannerDemo.swift`.
 final class AppStoreScreenshotTests: XCTestCase {
     override func setUpWithError() throws {
         continueAfterFailure = false
@@ -24,8 +24,21 @@ final class AppStoreScreenshotTests: XCTestCase {
         let app = XCUIApplication()
         let language = ProcessInfo.processInfo.environment["APP_STORE_LANGUAGE"] ?? "en-US"
         app.launchArguments += ["-AppleLanguages", "(\(language))", "-AppleLocale", language.replacingOccurrences(of: "-", with: "_")]
+        app.launchArguments += ["-ScannerDemo"]
         app.launch()
         // Queries use identifiers, so this works in every language.
+        app.buttons["scanTab"].firstMatch.tap()
+        let code = app.buttons["demoCode"].firstMatch
+        XCTAssertTrue(code.waitForExistence(timeout: 5))
+        capture(app, name: "1-scan")
+        code.tap()
+        Thread.sleep(forTimeInterval: 1)
+        capture(app, name: "2-scan-result")
+        app.swipeUp()
+        Thread.sleep(forTimeInterval: 1)
+        capture(app, name: "3-scan-details")
+        app.navigationBars.buttons.firstMatch.tap()
+
         app.buttons["createTab"].firstMatch.tap()
 
         let field = app.descendants(matching: .any).matching(identifier: "createText").firstMatch
@@ -38,13 +51,13 @@ final class AppStoreScreenshotTests: XCTestCase {
             app.buttons[type].firstMatch.tap()
             // Rendering is quick; this waits for the crossfade to finish.
             Thread.sleep(forTimeInterval: 1)
-            capture(app, name: "\(index + 1)-create-\(type)")
+            capture(app, name: "\(index + 4)-create-\(type)")
         }
 
         app.buttons["scanTab"].firstMatch.tap()
         app.buttons["barcodeTypes"].firstMatch.tap()
         Thread.sleep(forTimeInterval: 1)
-        capture(app, name: "5-barcode-types")
+        capture(app, name: "8-barcode-types")
     }
 
     @MainActor
